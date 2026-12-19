@@ -1,0 +1,1012 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>5 O' Clock Craftworks — Handmade Pipe Cleaner Crafts</title>
+  <!-- Tailwind CSS for responsive layout & utilities -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & Playfair Display -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,500&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ===== DESIGN TOKENS & THEMES ===== */
+    :root {
+      --bg: #fdf8f4;
+      --bg-secondary: #f5ede6;
+      --card: #ffffff;
+      --text: #2c2420;
+      --text-muted: #6e5f58;
+      --accent: #d46a6a;
+      --accent-hover: #bd5353;
+      --accent-soft: rgba(212, 106, 106, 0.12);
+      --border: #e9ddd3;
+      --whatsapp: #25d366;
+      --whatsapp-hover: #1ebc59;
+      --shadow: 0 10px 30px -10px rgba(44, 36, 32, 0.08);
+      --shadow-hover: 0 18px 36px -12px rgba(44, 36, 32, 0.14);
+      --snow-color: rgba(212, 106, 106, 0.25);
+    }
+
+    [data-theme="dark"] {
+      --bg: #171514;
+      --bg-secondary: #221e1c;
+      --card: #282321;
+      --text: #f5eee9;
+      --text-muted: #b0a39b;
+      --accent: #e58888;
+      --accent-hover: #f09c9c;
+      --accent-soft: rgba(229, 136, 136, 0.16);
+      --border: #38312e;
+      --shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.45);
+      --shadow-hover: 0 18px 36px -12px rgba(0, 0, 0, 0.6);
+      --snow-color: rgba(255, 255, 255, 0.35);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: "Inter", sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      transition: background-color 0.3s ease, color 0.3s ease;
+      overflow-x: hidden;
+      margin: 0;
+    }
+
+    .font-display {
+      font-family: "Playfair Display", serif;
+    }
+
+    /* Non-blocking background snow canvas */
+    #snowCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* Keep page content above snow canvas */
+    .app-shell {
+      position: relative;
+      z-index: 1;
+    }
+
+    /* ===== HEADER ===== */
+    .site-header {
+      background-color: color-mix(in srgb, var(--bg) 88%, transparent);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    /* ===== FILTER BUTTONS ===== */
+    .filter-btn {
+      background-color: var(--card);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      transition: all 0.2s ease;
+    }
+
+    .filter-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .filter-btn.active {
+      background-color: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+      box-shadow: 0 4px 14px rgba(212, 106, 106, 0.3);
+    }
+
+    /* ===== PRODUCT CARDS ===== */
+    .product-card {
+      background-color: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 1.25rem;
+      overflow: hidden;
+      box-shadow: var(--shadow);
+      transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .product-card:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--shadow-hover);
+      border-color: var(--accent);
+    }
+
+    .product-img {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      background-color: var(--bg-secondary);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .product-img img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.4s ease;
+    }
+
+    .product-card:hover .product-img img {
+      transform: scale(1.05);
+    }
+
+    .product-fallback {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      padding: 1rem;
+      text-align: center;
+    }
+
+    .product-info {
+      padding: 1.125rem;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+    }
+
+    .btn-primary {
+      background-color: var(--whatsapp);
+      color: #ffffff;
+      border: none;
+      border-radius: 0.75rem;
+      font-weight: 600;
+      transition: background-color 0.2s ease, transform 0.15s ease;
+      cursor: pointer;
+    }
+
+    .btn-primary:hover {
+      background-color: var(--whatsapp-hover);
+    }
+
+    .btn-primary:active {
+      transform: scale(0.98);
+    }
+
+    .btn-secondary {
+      background-color: var(--bg-secondary);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 0.75rem;
+      font-weight: 600;
+      transition: all 0.2s ease;
+      cursor: pointer;
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    /* ===== CART ===== */
+    .cart-card {
+      background-color: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 1.25rem;
+      box-shadow: var(--shadow);
+    }
+
+    .cart-qty-btn {
+      width: 28px;
+      height: 28px;
+      border: 1px solid var(--border);
+      background: var(--bg-secondary);
+      border-radius: 0.5rem;
+      cursor: pointer;
+      font-size: 1rem;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text);
+      transition: all 0.15s ease;
+    }
+
+    .cart-qty-btn:hover {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+
+    /* ===== MODAL ===== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background-color: rgba(20, 15, 13, 0.65);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      z-index: 50;
+    }
+
+    .modal-content {
+      background-color: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 1.5rem;
+      max-width: 520px;
+      width: 100%;
+      overflow: hidden;
+      box-shadow: 0 25px 60px -15px rgba(0, 0, 0, 0.45);
+      position: relative;
+      animation: modalIn 0.22s ease-out;
+    }
+
+    @keyframes modalIn {
+      from { opacity: 0; transform: scale(0.95) translateY(8px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    /* ===== FLOATING CART POPUP ===== */
+    .modal-cart {
+      position: fixed;
+      bottom: 1.25rem;
+      right: 1.25rem;
+      width: min(320px, calc(100vw - 2.5rem));
+      background-color: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 1.25rem;
+      padding: 1.125rem;
+      box-shadow: 0 20px 50px -10px rgba(0, 0, 0, 0.25);
+      z-index: 40;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+
+    .modal-cart-hidden {
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(16px);
+    }
+
+    /* ===== TOAST NOTIFICATION ===== */
+    .toast {
+      position: fixed;
+      top: 5rem;
+      right: 1.25rem;
+      background-color: var(--text);
+      color: var(--bg);
+      padding: 0.75rem 1.125rem;
+      border-radius: 0.875rem;
+      font-size: 0.875rem;
+      font-weight: 500;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.2);
+      z-index: 60;
+      opacity: 0;
+      transform: translateY(-10px);
+      pointer-events: none;
+      transition: all 0.25s ease;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased">
+
+  <!-- Background Snow Animation Canvas -->
+  <canvas id="snowCanvas" aria-hidden="true"></canvas>
+
+  <!-- Toast Feedback -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <div class="app-shell flex flex-col min-h-screen">
+    <!-- ===== STICKY HEADER ===== -->
+    <header class="site-header sticky top-0 z-30">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 py-4 flex items-center justify-between gap-4">
+        <a href="#" class="flex items-center gap-3 group">
+          <div class="w-10 h-10 rounded-xl flex items-center justify-center text-xl shadow-sm" style="background: var(--accent-soft); color: var(--accent);">
+            <div class="w-11 h-11 rounded-xl overflow-hidden flex items-center justify-center shadow-sm shrink-0" style="background: var(--accent-soft); color: var(--accent); border: 1px solid var(--border);">
+  <img
+    id="brandLogo"
+    src="log.jpeg"
+    alt="5 O' Clock Craftworks Logo"
+    class="w-full h-full object-cover"
+  />
+</div>
+          </div>
+          <div>
+            <h1 class="font-display text-lg sm:text-xl font-bold leading-tight tracking-tight">5 O' Clock Craftworks</h1>
+            <p class="text-[11px] font-semibold tracking-[0.2em] uppercase" style="color: var(--text-muted);">CRAFTS AND CREATION</p>
+          </div>
+        </a>
+
+        <div class="flex items-center gap-2 sm:gap-3">
+          <a href="#cartSection" class="btn-secondary px-3 py-2 text-sm flex items-center gap-2" aria-label="View shopping cart">
+            <span>🛒</span>
+            <span class="hidden sm:inline">Cart</span>
+            <span id="headerCartCount" class="inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 text-xs font-bold rounded-full text-white" style="background: var(--accent);">0</span>
+          </a>
+          <button type="button" class="theme-toggle btn-secondary w-10 h-10 flex items-center justify-center text-lg" aria-label="Toggle dark mode" aria-pressed="false">
+            🌙
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- ===== MAIN CONTENT ===== -->
+    <main class="max-w-6xl mx-auto w-full px-4 sm:px-6 py-8 sm:py-10 flex-1">
+      <!-- Hero Banner -->
+      <section class="text-center max-w-2xl mx-auto mb-10">
+        <span class="inline-block px-3.5 py-1 rounded-full text-xs font-semibold tracking-wider uppercase mb-4" style="background: var(--accent-soft); color: var(--accent);">
+          Handmade with Love
+        </span>
+        <h2 class="font-display text-3xl sm:text-5xl font-bold tracking-tight mb-4">
+          Cozy Pipe Cleaner Crafts &amp; Keepsakes
+        </h2>
+        <p class="text-sm sm:text-base leading-relaxed" style="color: var(--text-muted);">
+          Discover handcrafted keychains, floral bouquets, name plates, and adorable gifts—made to order and delivered right to your doorstep via WhatsApp.
+        </p>
+      </section>
+
+      <!-- Search & Category Filter Controls -->
+      <section class="mb-8 flex flex-col gap-4">
+        <div class="relative max-w-md w-full mx-auto">
+          <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-base opacity-60">🔍</span>
+          <input
+            type="search"
+            id="productSearch"
+            placeholder="Search by product name or ID (e.g. Donut, PC-PK-001)..."
+            class="w-full pl-10 pr-4 py-3 rounded-xl text-sm outline-none transition"
+            style="background: var(--card); border: 1px solid var(--border); color: var(--text);"
+          />
+        </div>
+
+        <div class="flex flex-wrap items-center justify-center gap-2" role="tablist" aria-label="Product categories">
+          <button type="button" class="filter-btn active px-4 py-2 rounded-full text-sm font-medium" data-filter="all">All</button>
+          <button type="button" class="filter-btn px-4 py-2 rounded-full text-sm font-medium" data-filter="keychains">Keychains</button>
+          <button type="button" class="filter-btn px-4 py-2 rounded-full text-sm font-medium" data-filter="name-plates">Name Plates</button>
+          <button type="button" class="filter-btn px-4 py-2 rounded-full text-sm font-medium" data-filter="pot-plates">Pot Plates</button>
+          <button type="button" class="filter-btn px-4 py-2 rounded-full text-sm font-medium" data-filter="bouquets">Bouquets</button>
+        </div>
+      </section>
+
+      <!-- Products Grid -->
+      <section aria-label="Product catalog">
+        <div id="productsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+          <!-- Dynamically populated by JavaScript -->
+        </div>
+      </section>
+
+      <!-- Main Cart Section -->
+      <section id="cartSection" class="cart-section mt-14 pt-6">
+        <div class="cart-card p-6 sm:p-8 max-w-3xl mx-auto">
+          <div class="flex items-center justify-between gap-4 mb-6">
+            <h2 class="font-display text-2xl font-bold flex items-center gap-2">
+              <span>🛍️</span> Your Shopping Cart
+            </h2>
+            <button type="button" id="clearCartBtn" class="text-xs font-semibold px-3 py-1.5 rounded-lg hover:underline" style="color: var(--text-muted);">
+              Clear Cart
+            </button>
+          </div>
+
+          <div id="cartItems" class="space-y-4">
+            <!-- Dynamically populated -->
+          </div>
+
+          <div class="mt-6 pt-5" style="border-top: 1px solid var(--border);">
+            <div class="flex justify-between items-center text-sm mb-2" style="color: var(--text-muted);">
+              <span>Subtotal</span>
+              <span class="font-semibold" id="cartTotal">₹0</span>
+            </div>
+            <div class="flex justify-between items-center text-lg font-bold mb-6">
+              <span>Grand Total</span>
+              <span class="cart-summary-value" style="color: var(--accent);">₹0</span>
+            </div>
+            <button
+              type="button"
+              id="checkoutBtn"
+              class="btn-primary w-full py-3.5 px-6 text-base flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
+              disabled
+            >
+              <span>💬</span> Checkout on WhatsApp
+            </button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- ===== FOOTER ===== -->
+    <footer class="mt-16 py-8 text-center text-sm" style="border-top: 1px solid var(--border); color: var(--text-muted);">
+      <p class="font-display font-semibold text-base mb-1" style="color: var(--text);">5 O' Clock Craftworks</p>
+      <p class="text-xs tracking-[0.18em] uppercase mb-3">CRAFTS AND CREATION</p>
+      <p class="text-xs">Questions or custom orders? Message us on WhatsApp at <span class="font-semibold">+91 82936 37962</span>.</p>
+    </footer>
+  </div>
+
+  <!-- ===== PRODUCT DETAIL MODAL ===== -->
+  <div id="productModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalProductName">
+    <div class="modal-content">
+      <button
+        type="button"
+        class="modal-close absolute top-3 right-3 w-9 h-9 rounded-full flex items-center justify-center text-lg font-bold shadow-md z-10 cursor-pointer"
+        style="background: var(--card); color: var(--text); border: 1px solid var(--border);"
+        aria-label="Close modal"
+      >
+        ×
+      </button>
+
+      <div id="modalImageContainer" class="w-full aspect-[4/3] flex items-center justify-center overflow-hidden" style="background: var(--bg-secondary);">
+        <img id="modalProductImg" src="" alt="" class="w-full h-full object-cover" />
+      </div>
+
+      <div class="p-6">
+        <div class="flex items-start justify-between gap-4 mb-2">
+          <div>
+            <h3 id="modalProductName" class="font-display text-2xl font-bold"></h3>
+            <p id="modalProductId" class="text-xs font-medium mt-1" style="color: var(--text-muted);"></p>
+          </div>
+          <span id="modalProductPrice" class="text-2xl font-bold shrink-0" style="color: var(--accent);"></span>
+        </div>
+
+        <div id="modalProductDiscount" class="text-sm mb-5"></div>
+
+        <div class="flex flex-col sm:flex-row gap-3 mt-6">
+          <button type="button" id="modalAddToCartBtn" class="btn-secondary flex-1 py-3 px-4 text-sm">
+            Add to Cart
+          </button>
+          <button type="button" id="modalBuyBtn" class="btn-primary flex-1 py-3 px-4 text-sm flex items-center justify-center gap-2">
+            <span>💬</span> Buy on WhatsApp
+          </button>
+        </div>
+        <button type="button" id="modalCancelBtn" class="w-full mt-3 py-2 text-sm font-medium rounded-lg hover:underline cursor-pointer" style="color: var(--text-muted);">
+          Cancel
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== FLOATING CART POPUP ===== -->
+  <div id="cartPopup" class="modal-cart modal-cart-hidden" aria-label="Quick cart preview">
+    <div class="flex items-center justify-between mb-3">
+      <h3 class="font-display font-bold text-base flex items-center gap-2">🛒 Your Cart</h3>
+      <button type="button" id="closeCartPopupBtn" class="text-lg leading-none px-1 cursor-pointer" style="color: var(--text-muted);" aria-label="Hide cart popup">×</button>
+    </div>
+    <div id="cartPopupItems" class="space-y-2 max-h-48 overflow-y-auto pr-1 text-sm"></div>
+    <div class="flex justify-between font-bold text-base mt-3 pt-3" id="cartPopupTotal" style="border-top: 1px solid var(--border);"></div>
+    <button type="button" class="btn-primary w-full mt-3 py-2.5 text-sm" id="cartPopupCheckout">
+      Checkout on WhatsApp
+    </button>
+  </div>
+
+  <!-- ===== APPLICATION SCRIPT ===== -->
+  <script>
+    // ===== PRODUCT DATA =====
+    const PRODUCTS = [
+      { id: "PC-CH-001", name: "Charming Bloom", category: "keychains", price: 59, img: "charming.jpeg", emoji: "🌸", gradient: "linear-gradient(135deg, #fde2e4, #fad2e1)" },
+      { id: "PC-DN-001", name: "Sweet Donut", category: "keychains", price: 59, img: "donut.jpeg", emoji: "🍩", gradient: "linear-gradient(135deg, #fef3c7, #fde68a)" },
+      { id: "PC-PK-001", name: "Pookie Bear", category: "keychains", price: 59, img: "pookie.jpeg", emoji: "🧸", gradient: "linear-gradient(135deg, #e7d8c9, #d4beae)" },
+      { id: "PC-SF-001", name: "Sunflower Sunshine", category: "keychains", price: 59, img: "sunflower.jpeg", emoji: "🌻", gradient: "linear-gradient(135deg, #fef9c3, #fcd34d)" },
+      { id: "PC-MT-001", name: "Mini Tulip", category: "keychains", price: 59, img: "mini tulip.jpeg", emoji: "🌷", gradient: "linear-gradient(135deg, #fce7f3, #f9a8d4)" },
+      { id: "PC-C1-001", name: "Tree of Life", category: "name-plates", price: 59, img: "tree.jpeg", emoji: "🌳", gradient: "linear-gradient(135deg, #dcfce7, #bbf7d0)" },
+      { id: "PC-C2-001", name: "Flower Pot Plate", category: "pot-plates", price: 59, img: "pot.jpeg", emoji: "🪴", gradient: "linear-gradient(135deg, #ffedd5, #fed7aa)" },
+      { id: "PC-C3-001", name: "Fragrant Bouquet", category: "bouquets", price: 59, img: "bouquet.jpeg", emoji: "💐", gradient: "linear-gradient(135deg, #ede9fe, #ddd6fe)" },
+      { id: "PC-C4-001", name: "Rose Garland", category: "name-plates", price: 59, img: "rose.jpeg", emoji: "🌹", gradient: "linear-gradient(135deg, #ffe4e6, #fecdd3)" },
+    ];
+
+    // ===== CONFIGURATION =====
+    const WHATSAPP_NUMBER = "+918293637962";
+
+    // ===== STATE =====
+    let cart = JSON.parse(localStorage.getItem("pipeCleanerCart")) || [];
+    let currentFilter = "all";
+    let searchQuery = "";
+    let toastTimer = null;
+
+    // ===== DOM ELEMENTS =====
+    const productsGrid = document.getElementById("productsGrid");
+    const productSearch = document.getElementById("productSearch");
+    const filterBtns = document.querySelectorAll(".filter-btn");
+    const productModal = document.getElementById("productModal");
+    const modalImageContainer = document.getElementById("modalImageContainer");
+    const modalProductName = document.getElementById("modalProductName");
+    const modalProductPrice = document.getElementById("modalProductPrice");
+    const modalProductId = document.getElementById("modalProductId");
+    const modalProductDiscount = document.getElementById("modalProductDiscount");
+    const modalBuyBtn = document.getElementById("modalBuyBtn");
+    const modalAddToCartBtn = document.getElementById("modalAddToCartBtn");
+    const modalCancelBtn = document.getElementById("modalCancelBtn");
+    const modalCloseBtn = document.querySelector(".modal-close");
+    const themeToggle = document.querySelector(".theme-toggle");
+    const cartItems = document.getElementById("cartItems");
+    const checkoutBtn = document.getElementById("checkoutBtn");
+    const clearCartBtn = document.getElementById("clearCartBtn");
+    const headerCartCount = document.getElementById("headerCartCount");
+    const cartPopup = document.getElementById("cartPopup");
+    const cartPopupItems = document.getElementById("cartPopupItems");
+    const cartPopupTotal = document.getElementById("cartPopupTotal");
+    const cartPopupCheckout = document.getElementById("cartPopupCheckout");
+    const closeCartPopupBtn = document.getElementById("closeCartPopupBtn");
+    const toastEl = document.getElementById("toast");
+
+    // ===== HELPERS =====
+    function formatCategory(cat) {
+      return cat.replace("-", " ").replace(/\b\w/g, (c) => c.toUpperCase());
+    }
+
+    function showToast(message) {
+      if (!toastEl) return;
+      toastEl.textContent = message;
+      toastEl.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toastEl.classList.remove("show"), 2200);
+    }
+
+    // Fallback HTML rendered if local .jpeg isn't present
+    function createFallbackHTML(product, large = false) {
+      return `
+        <div class="product-fallback" style="background: ${product.gradient};">
+          <span style="font-size: ${large ? "5rem" : "3.75rem"}; line-height: 1; filter: drop-shadow(0 6px 12px rgba(0,0,0,0.12));">${product.emoji}</span>
+          <span style="font-size: 0.72rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #4a3f3a; opacity: 0.75;">
+            ${formatCategory(product.category)}
+          </span>
+        </div>
+      `;
+    }
+
+    window.handleImgError = function (imgEl, productId, large = false) {
+      const product = PRODUCTS.find((p) => p.id === productId);
+      if (!product || !imgEl.parentElement) return;
+      imgEl.parentElement.innerHTML = createFallbackHTML(product, large);
+    };
+
+    // ===== THEME =====
+    function initTheme() {
+      const savedTheme = localStorage.getItem("theme") || "light";
+      document.documentElement.setAttribute("data-theme", savedTheme);
+      if (themeToggle) {
+        themeToggle.textContent = savedTheme === "dark" ? "☀️" : "🌙";
+        themeToggle.setAttribute("aria-pressed", savedTheme === "dark");
+      }
+    }
+
+    function toggleTheme() {
+      const currentTheme = document.documentElement.getAttribute("data-theme");
+      const newTheme = currentTheme === "dark" ? "light" : "dark";
+      document.documentElement.setAttribute("data-theme", newTheme);
+      localStorage.setItem("theme", newTheme);
+      if (themeToggle) {
+        themeToggle.textContent = newTheme === "dark" ? "☀️" : "🌙";
+        themeToggle.setAttribute("aria-pressed", newTheme === "dark");
+      }
+    }
+
+    // ===== RENDER PRODUCTS =====
+    function renderProducts() {
+      if (!productsGrid) return;
+
+      const filteredProducts = PRODUCTS.filter((p) => {
+        const matchesSearch =
+          p.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+          p.id.toLowerCase().includes(searchQuery.toLowerCase()) ||
+          p.category.toLowerCase().includes(searchQuery.toLowerCase());
+        const matchesFilter = currentFilter === "all" || p.category === currentFilter;
+        return matchesSearch && matchesFilter;
+      });
+
+      productsGrid.innerHTML = "";
+
+      if (filteredProducts.length === 0) {
+        productsGrid.innerHTML = `
+          <div class="col-span-full text-center py-14 px-4 rounded-2xl" style="background: var(--card); border: 1px dashed var(--border); color: var(--text-muted);">
+            <p class="text-3xl mb-2">🔍</p>
+            <p class="text-base font-medium">No products found matching your search.</p>
+          </div>
+        `;
+        return;
+      }
+
+      filteredProducts.forEach((product) => {
+        const card = document.createElement("article");
+        card.className = "product-card";
+        card.dataset.id = product.id;
+        card.innerHTML = `
+          <div class="product-img">
+            <img src="${product.img}" alt="${product.name}" loading="lazy" onerror="handleImgError(this, '${product.id}', false)" />
+          </div>
+          <div class="product-info">
+            <div class="flex items-start justify-between gap-2 mb-1">
+              <h3 class="font-display text-lg font-bold leading-snug">${product.name}</h3>
+              <span class="text-lg font-bold shrink-0" style="color: var(--accent);">₹${product.price}</span>
+            </div>
+            <div class="flex items-center justify-between text-xs mb-4" style="color: var(--text-muted);">
+              <span>ID: ${product.id}</span>
+              <span class="px-2 py-0.5 rounded-full font-medium" style="background: var(--bg-secondary);">${formatCategory(product.category)}</span>
+            </div>
+            <div class="flex gap-2 mt-auto">
+              <button type="button" class="btn-secondary add-to-cart-btn flex-1 py-2.5 px-3 text-xs sm:text-sm" data-id="${product.id}">
+                Add to Cart
+              </button>
+              <button type="button" class="btn-primary buy-now-btn flex-1 py-2.5 px-3 text-xs sm:text-sm" data-id="${product.id}">
+                Buy on WhatsApp
+              </button>
+            </div>
+          </div>
+        `;
+        productsGrid.appendChild(card);
+      });
+
+      // Click card to open modal
+      productsGrid.querySelectorAll(".product-card").forEach((card) => {
+        card.addEventListener("click", (e) => {
+          if (!e.target.closest("button")) {
+            openModal(card.dataset.id);
+          }
+        });
+      });
+
+      // Add to cart buttons
+      productsGrid.querySelectorAll(".add-to-cart-btn").forEach((btn) => {
+        btn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          addToCart(btn.dataset.id);
+        });
+      });
+
+      // Buy on WhatsApp buttons
+      productsGrid.querySelectorAll(".buy-now-btn").forEach((btn) => {
+        btn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          buyOnWhatsApp(btn.dataset.id);
+        });
+      });
+    }
+
+    // ===== MODAL =====
+    function openModal(productId) {
+      const product = PRODUCTS.find((p) => p.id === productId);
+      if (!product || !productModal) return;
+
+      modalImageContainer.innerHTML = `<img id="modalProductImg" src="${product.img}" alt="${product.name}" class="w-full h-full object-cover" onerror="handleImgError(this, '${product.id}', true)" />`;
+      modalProductName.textContent = product.name;
+      modalProductPrice.textContent = `₹${product.price}`;
+      modalProductId.textContent = `Product ID: ${product.id} • ${formatCategory(product.category)}`;
+      modalProductDiscount.innerHTML = product.discount
+        ? `<strong>Offer:</strong> <span>${product.discount}</span>`
+        : "";
+
+      modalBuyBtn.onclick = () => buyOnWhatsApp(productId);
+      modalAddToCartBtn.onclick = () => {
+        addToCart(productId);
+        closeModal();
+      };
+
+      productModal.style.display = "flex";
+      document.body.style.overflow = "hidden";
+    }
+
+    function closeModal() {
+      if (!productModal) return;
+      productModal.style.display = "none";
+      document.body.style.overflow = "";
+    }
+
+    // ===== WHATSAPP =====
+    function buildWhatsAppMessage(productId, productName, price, discount, quantity = 1) {
+      let message = `Hello! I'd like to order from 5 O' Clock Craftworks:\n\n`;
+      message += `*Product Name:* ${productName}\n`;
+      message += `*Product ID:* ${productId}\n`;
+      message += `*Price:* ₹${price}\n`;
+      if (discount) message += `*Discount:* ${discount}\n`;
+      message += `*Quantity:* ${quantity}\n`;
+      message += `*Total:* ₹${price * quantity}\n\n`;
+      message += `Please confirm availability and delivery details. Thank you!`;
+      return encodeURIComponent(message);
+    }
+
+    function buildCartWhatsAppMessage() {
+      if (cart.length === 0) return "";
+      let message = `Hello! I'd like to order the following items from 5 O' Clock Craftworks:\n\n`;
+      let total = 0;
+
+      cart.forEach((item, index) => {
+        const product = PRODUCTS.find((p) => p.id === item.id);
+        if (!product) return;
+        const itemTotal = product.price * item.qty;
+        total += itemTotal;
+        message += `${index + 1}. *${product.name}*\n`;
+        message += `   ID: ${product.id}\n`;
+        message += `   Price: ₹${product.price} x ${item.qty} = ₹${itemTotal}\n`;
+        if (product.discount) message += `   Discount: ${product.discount}\n`;
+        message += `\n`;
+      });
+
+      message += `*Grand Total: ₹${total}*\n\n`;
+      message += `Please confirm availability and delivery details. Thank you!`;
+      return encodeURIComponent(message);
+    }
+
+    function openWhatsApp(message) {
+      const url = `https://wa.me/${WHATSAPP_NUMBER.replace("+", "")}?text=${message}`;
+      window.open(url, "_blank", "noopener,noreferrer");
+    }
+
+    function buyOnWhatsApp(productId) {
+      const product = PRODUCTS.find((p) => p.id === productId);
+      if (!product) return;
+      openWhatsApp(buildWhatsAppMessage(product.id, product.name, product.price, product.discount));
+      closeModal();
+    }
+
+    // ===== CART =====
+    function saveCart() {
+      localStorage.setItem("pipeCleanerCart", JSON.stringify(cart));
+    }
+
+    function addToCart(productId) {
+      const product = PRODUCTS.find((p) => p.id === productId);
+      if (!product) return;
+
+      const existingItem = cart.find((item) => item.id === productId);
+      if (existingItem) {
+        existingItem.qty += 1;
+      } else {
+        cart.push({ id: productId, qty: 1 });
+      }
+      saveCart();
+      updateCartUI();
+      showCartPopup();
+      showToast(`Added "${product.name}" to cart`);
+    }
+
+    function removeFromCart(productId) {
+      cart = cart.filter((item) => item.id !== productId);
+      saveCart();
+      updateCartUI();
+    }
+
+    function updateCartQty(productId, delta) {
+      const item = cart.find((i) => i.id === productId);
+      if (!item) return;
+      item.qty += delta;
+      if (item.qty <= 0) {
+        cart = cart.filter((i) => i.id !== productId);
+      }
+      saveCart();
+      updateCartUI();
+    }
+
+    function clearCart() {
+      if (cart.length === 0) return;
+      cart = [];
+      saveCart();
+      updateCartUI();
+      showToast("Cart cleared");
+    }
+
+    function updateCartUI() {
+      const totalItems = cart.reduce((sum, item) => sum + item.qty, 0);
+      if (headerCartCount) headerCartCount.textContent = totalItems;
+
+      if (cartItems) {
+        if (cart.length === 0) {
+          cartItems.innerHTML = `
+            <div class="text-center py-8" style="color: var(--text-muted);">
+              <p class="text-2xl mb-2">🛒</p>
+              <p class="text-sm">Your cart is empty. Add some handmade goodness above!</p>
+            </div>
+          `;
+          if (checkoutBtn) checkoutBtn.disabled = true;
+        } else {
+          cartItems.innerHTML = cart
+            .map((item) => {
+              const product = PRODUCTS.find((p) => p.id === item.id);
+              if (!product) return "";
+              return `
+                <div class="flex items-center gap-4 p-3 rounded-xl" style="background: var(--bg-secondary); border: 1px solid var(--border);">
+                  <div class="w-14 h-14 rounded-lg overflow-hidden shrink-0 flex items-center justify-center" style="background: ${product.gradient};">
+                    <img src="${product.img}" alt="${product.name}" class="w-full h-full object-cover" onerror="this.outerHTML='<span class=\\'text-2xl\\'>${product.emoji}</span>'" />
+                  </div>
+                  <div class="flex-1 min-w-0">
+                    <p class="font-semibold text-sm truncate">${product.name}</p>
+                    <p class="text-xs mt-0.5" style="color: var(--text-muted);">₹${product.price} × ${item.qty} = <strong style="color: var(--text);">₹${product.price * item.qty}</strong></p>
+                  </div>
+                  <div class="flex items-center gap-1.5">
+                    <button type="button" class="cart-qty-btn" data-id="${product.id}" data-delta="-1" aria-label="Decrease quantity">−</button>
+                    <span class="font-semibold text-sm min-w-[20px] text-center">${item.qty}</span>
+                    <button type="button" class="cart-qty-btn" data-id="${product.id}" data-delta="1" aria-label="Increase quantity">+</button>
+                    <button type="button" class="cart-item-remove ml-1 p-1.5 rounded-lg text-sm hover:opacity-70 cursor-pointer" data-id="${product.id}" aria-label="Remove item">🗑️</button>
+                  </div>
+                </div>
+              `;
+            })
+            .join("");
+
+          cartItems.querySelectorAll(".cart-qty-btn").forEach((btn) => {
+            btn.addEventListener("click", () => updateCartQty(btn.dataset.id, parseInt(btn.dataset.delta, 10)));
+          });
+          cartItems.querySelectorAll(".cart-item-remove").forEach((btn) => {
+            btn.addEventListener("click", () => removeFromCart(btn.dataset.id));
+          });
+
+          if (checkoutBtn) checkoutBtn.disabled = false;
+        }
+      }
+
+      const subtotal = cart.reduce((sum, item) => {
+        const product = PRODUCTS.find((p) => p.id === item.id);
+        return sum + (product ? product.price * item.qty : 0);
+      }, 0);
+
+      document.querySelectorAll(".cart-summary-value, #cartTotal").forEach((el) => {
+        el.textContent = `₹${subtotal}`;
+      });
+
+      updateCartPopup();
+    }
+
+    function updateCartPopup() {
+      if (!cartPopup) return;
+      if (cart.length === 0) {
+        cartPopup.classList.add("modal-cart-hidden");
+        return;
+      }
+
+      if (cartPopupItems) {
+        cartPopupItems.innerHTML = cart
+          .map((item) => {
+            const product = PRODUCTS.find((p) => p.id === item.id);
+            if (!product) return "";
+            return `
+              <div class="flex justify-between items-center gap-2">
+                <span class="truncate">${product.emoji} ${product.name} × ${item.qty}</span>
+                <span class="font-semibold shrink-0">₹${product.price * item.qty}</span>
+              </div>
+            `;
+          })
+          .join("");
+      }
+
+      const total = cart.reduce((sum, item) => {
+        const product = PRODUCTS.find((p) => p.id === item.id);
+        return sum + (product ? product.price * item.qty : 0);
+      }, 0);
+
+      if (cartPopupTotal) {
+        cartPopupTotal.innerHTML = `<span>Total</span><span style="color: var(--accent);">₹${total}</span>`;
+      }
+    }
+
+    function showCartPopup() {
+      if (!cartPopup || cart.length === 0) return;
+      updateCartPopup();
+      cartPopup.classList.remove("modal-cart-hidden");
+    }
+
+    function checkoutCart() {
+      if (cart.length === 0) return;
+      openWhatsApp(buildCartWhatsAppMessage());
+    }
+
+    // ===== SNOW ANIMATION (FIXED) =====
+    function initSnowAnimation() {
+      const canvas = document.getElementById("snowCanvas");
+      if (!canvas) return;
+      const ctx = canvas.getContext("2d");
+
+      function resizeCanvas() {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+      }
+      resizeCanvas();
+      window.addEventListener("resize", resizeCanvas);
+
+      const flakes = Array.from({ length: 45 }, () => ({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        size: Math.random() * 10 + 10,
+        speed: Math.random() * 0.9 + 0.4,
+        drift: Math.random() * 0.6 - 0.3,
+        angle: Math.random() * Math.PI * 2,
+        spin: Math.random() * 0.015 - 0.0075,
+      }));
+
+      function draw() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        const snowColor = getComputedStyle(document.documentElement).getPropertyValue("--snow-color").trim() || "rgba(255,255,255,0.4)";
+        ctx.fillStyle = snowColor;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+
+        for (const f of flakes) {
+          ctx.save();
+          ctx.translate(f.x, f.y);
+          ctx.rotate(f.angle);
+          ctx.font = `${f.size}px sans-serif`;
+          ctx.fillText("❄", 0, 0);
+          ctx.restore();
+
+          f.y += f.speed;
+          f.x += f.drift + Math.sin(f.angle) * 0.2;
+          f.angle += f.spin;
+
+          if (f.y > canvas.height + 24) {
+            f.y = -24;
+            f.x = Math.random() * canvas.width;
+          }
+          if (f.x > canvas.width + 24) f.x = -24;
+          if (f.x < -24) f.x = canvas.width + 24;
+        }
+        requestAnimationFrame(draw);
+      }
+
+      draw();
+    }
+
+    // ===== EVENT LISTENERS =====
+    function setupEventListeners() {
+      if (themeToggle) themeToggle.addEventListener("click", toggleTheme);
+
+      if (productSearch) {
+        productSearch.addEventListener("input", (e) => {
+          searchQuery = e.target.value.trim();
+          renderProducts();
+        });
+      }
+
+      filterBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          filterBtns.forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          currentFilter = btn.dataset.filter;
+          renderProducts();
+        });
+      });
+
+      if (modalCloseBtn) modalCloseBtn.addEventListener("click", closeModal);
+      if (modalCancelBtn) modalCancelBtn.addEventListener("click", closeModal);
+      if (productModal) {
+        productModal.addEventListener("click", (e) => {
+          if (e.target === productModal) closeModal();
+        });
+      }
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && productModal && productModal.style.display === "flex") {
+          closeModal();
+        }
+      });
+
+      if (checkoutBtn) checkoutBtn.addEventListener("click", checkoutCart);
+      if (clearCartBtn) clearCartBtn.addEventListener("click", clearCart);
+      if (cartPopupCheckout) cartPopupCheckout.addEventListener("click", checkoutCart);
+      if (closeCartPopupBtn) {
+        closeCartPopupBtn.addEventListener("click", () => {
+          cartPopup.classList.add("modal-cart-hidden");
+        });
+      }
+    }
+
+    // ===== INITIALIZE APP =====
+    document.addEventListener("DOMContentLoaded", () => {
+      initTheme();
+      renderProducts();
+      updateCartUI();
+      setupEventListeners();
+      initSnowAnimation();
+    });
+  </script>
+</body>
+</html>
