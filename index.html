@@ -175,21 +175,59 @@
 
  
 
-    /* ===== MOBILE-ONLY BANNER FIX ===== */
+    /* ===== MOBILE-ONLY BANNER FIX (NO CROPPING) ===== */
     @media (max-width: 768px) {
       .hero-banner-wrapper {
         height: auto !important;
-        min-height: 240px !important;
+        min-height: 0 !important;
         max-height: none !important;
-        aspect-ratio: 16 / 9;
+        padding: 0 !important;
+        display: block !important;
       }
 
       .hero-banner-img {
-        object-fit: cover !important;
+        position: relative !important;
+        inset: auto !important;
+        width: 100% !important;
+        height: auto !important;
+        object-fit: contain !important;
         object-position: center !important;
+        transform: none !important;
+        display: block !important;
+      }
+
+      /* Scale overlay text down cleanly so it fits inside the uncropped mobile banner */
+      .hero-banner-content {
+        position: absolute !important;
+        bottom: 0.45rem !important;
+        left: 50% !important;
+        transform: translateX(-50%) !important;
+        width: 94% !important;
+        padding: 0 0.5rem !important;
+        z-index: 2 !important;
+      }
+
+      .hero-banner-content > span {
+        font-size: 7px !important;
+        padding: 1px 6px !important;
+        margin-bottom: 2px !important;
+      }
+
+      .hero-banner-content h2 {
+        font-size: 1rem !important;
+        line-height: 1.1 !important;
+        margin-bottom: 2px !important;
+      }
+
+      .hero-banner-content p {
+        display: none !important; /* Keeps the small mobile banner clean and uncluttered */
+      }
+
+      .hero-banner-content a {
+        padding: 4px 12px !important;
+        font-size: 9px !important;
       }
     }
-
     /* ===== FILTER BUTTONS ===== */
     .filter-btn {
       background-color: var(--card);
