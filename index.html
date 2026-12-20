@@ -80,61 +80,114 @@
       border-bottom: 1px solid var(--border);
     }
 
-    /* ===== PUMA-STYLE PARALLAX HERO BANNER ===== */
+    /* ===== FULL-WIDTH EDGE-TO-EDGE BANNER (55% VIEWPORT HEIGHT) ===== */
     .hero-banner-wrapper {
       position: relative;
       width: 100%;
-      height: min(78vh, 640px);
-      min-height: 400px;
+      height: 55vh;
+      min-height: 280px;
+      max-height: 520px;
       overflow: hidden;
-      background: #1f1a18;
+      background-color: #faf5ee;
+      display: flex;
+      align-items: flex-end; /* Anchors text to the bottom half */
+      justify-content: center;
+      padding-bottom: 1.25rem; /* Distance from bottom edge of banner */
+    }
+
+    .hero-banner-wrapper {
+  position: relative;
+  width: 100%;
+  height: 55vh;
+  min-height: 280px;
+  max-height: 520px;
+  overflow: hidden;
+  background-color: #faf5ee;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding-bottom: 0.75rem;
+}
+
+.hero-banner-content {
+  position: relative;
+  z-index: 2;
+  text-align: center;
+  padding: 0 1rem;
+  max-width: 680px;
+  color: #ffffff;
+}
+
+/* Smaller badge, heading, and spacing so the top edge stays below halfway */
+.hero-banner-content > span {
+  font-size: 9px !important;
+  padding: 2px 10px !important;
+  margin-bottom: 0.3rem !important;
+}
+
+.hero-banner-content h2 {
+  font-size: clamp(1.35rem, 2.8vw, 2.1rem) !important;
+  line-height: 1.1 !important;
+  margin-bottom: 0.25rem !important;
+}
+
+.hero-banner-content p {
+  font-size: 0.75rem !important;
+  line-height: 1.3 !important;
+  margin-bottom: 0.5rem !important;
+}
+
+.hero-banner-content a {
+  padding: 0.45rem 1.25rem !important;
+  font-size: 0.72rem !important;
+}
+
+    /* Slightly tighter text & spacing so it stays below the clock's center */
+    .hero-banner-content h2 {
+      font-size: clamp(1.75rem, 3.6vw, 2.75rem);
+      line-height: 1.1;
+      margin-bottom: 0.45rem;
+    }
+
+    .hero-banner-content p {
+      font-size: 0.875rem;
+      margin-bottom: 0.85rem;
     }
 
     .hero-banner-img {
       position: absolute;
-      inset: -10% 0;
+      inset: 0;
       width: 100%;
-      height: 120%;
+      height: 100%;
       object-fit: cover;
-      object-position: center;
-      transform: translate3d(0, 0, 0) scale(1.06);
-      will-change: transform;
+      object-position: center 38%;
+      will-change: transform, filter;
+      transform: scale(1.02);
       transition: opacity 0.4s ease;
     }
 
     .hero-banner-overlay {
       position: absolute;
       inset: 0;
-      background: linear-gradient(
-        to bottom,
-        rgba(20, 15, 13, 0.25) 0%,
-        rgba(20, 15, 13, 0.45) 55%,
-        rgba(20, 15, 13, 0.78) 100%
-      );
+      background: linear-gradient(to bottom, rgba(20, 15, 13, 0.35), rgba(20, 15, 13, 0.55));
       pointer-events: none;
     }
 
-    .hero-banner-content {
-      position: relative;
-      z-index: 2;
-      height: 100%;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: flex-end;
-      text-align: center;
-      padding: 2rem 1.25rem 3.75rem;
-      color: #ffffff;
-      will-change: transform, opacity;
-    }
+ 
 
-    /* Fallback animated gradient if banner.jpeg isn't found */
-    .hero-banner-fallback {
-      position: absolute;
-      inset: 0;
-      background: radial-gradient(circle at 20% 25%, #d46a6a 0%, transparent 45%),
-                  radial-gradient(circle at 80% 70%, #b38867 0%, transparent 50%),
-                  linear-gradient(135deg, #2c2420 0%, #4b3932 50%, #1c1614 100%);
+    /* ===== MOBILE-ONLY BANNER FIX ===== */
+    @media (max-width: 768px) {
+      .hero-banner-wrapper {
+        height: auto !important;
+        min-height: 240px !important;
+        max-height: none !important;
+        aspect-ratio: 16 / 9;
+      }
+
+      .hero-banner-img {
+        object-fit: cover !important;
+        object-position: center !important;
+      }
     }
 
     /* ===== FILTER BUTTONS ===== */
@@ -147,14 +200,16 @@
     }
     .filter-btn:hover { border-color: var(--accent); color: var(--accent); }
     .filter-btn.active {
-      background-color: var(--accent);
-      color: #ffffff;
-      border-color: var(--accent);
-      box-shadow: 0 4px 14px rgba(212, 106, 106, 0.3);
+      background: linear-gradient(135deg, #c1121f, #9e0b16) !important;
+      color: #ffffff !important;
+      border-color: #ffd166 !important;
+      box-shadow: 0 0 12px rgba(255, 209, 102, 0.45);
     }
 
-    /* ===== PRODUCT CARDS (Cropped grid preview + hover 2nd image swap) ===== */
+    /* ===== PRODUCT CARDS ===== */
     .product-card {
+      width: 340px;
+      max-width: 100%;
       background-color: var(--card);
       border: 1px solid var(--border);
       border-radius: 1.25rem;
@@ -175,7 +230,7 @@
     }
 
     .product-card.reveal-visible:hover {
-      transform: translateY(-4px);
+      transform: translateY(-8px);
       box-shadow: var(--shadow-hover);
       border-color: var(--accent);
     }
@@ -197,24 +252,22 @@
       width: 100%;
       height: 100%;
       object-fit: cover;
-      transition: opacity 0.35s ease, transform 0.45s ease;
+      transition: transform 0.5s ease, filter 0.4s ease;
+      will-change: transform;
     }
 
     .product-img img.secondary-preview {
       opacity: 0;
+      transition: opacity 0.35s ease, transform 0.5s ease, filter 0.4s ease;
     }
 
-    .product-card:hover .product-img img.has-secondary.primary-preview {
-      opacity: 0;
+    .product-card:hover .product-img img {
+      transform: scale(1.1);
+      filter: brightness(1.12) saturate(1.1);
     }
 
     .product-card:hover .product-img img.secondary-preview {
       opacity: 1;
-      transform: scale(1.04);
-    }
-
-    .product-card:hover .product-img img.primary-preview:not(.has-secondary) {
-      transform: scale(1.05);
     }
 
     .multi-img-badge {
@@ -323,6 +376,7 @@
       box-shadow: 0 25px 60px -15px rgba(0, 0, 0, 0.55);
       position: relative;
       animation: modalIn 0.22s ease-out;
+      margin-inline: auto;
     }
 
     @keyframes modalIn {
@@ -347,14 +401,17 @@
       transition: transform 0.35s cubic-bezier(0.25, 0.8, 0.25, 1);
     }
 
+    /* CRITICAL LAYOUT FIX: min-width: 100% + overflow: hidden prevents 2nd slide peeking */
     .gallery-slide {
       flex: 0 0 100%;
+      min-width: 100%;
       width: 100%;
       height: 100%;
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 0.5rem;
+      padding: 0;
+      overflow: hidden;
     }
 
     .gallery-slide img {
@@ -362,7 +419,7 @@
       max-height: 100%;
       width: auto;
       height: auto;
-      object-fit: contain; /* Shows FULL uncropped image */
+      object-fit: contain;
       border-radius: 0.5rem;
     }
 
@@ -467,9 +524,86 @@
       transition: all 0.25s ease;
     }
     .toast.show { opacity: 1; transform: translateY(0); }
+
+    /* ===== CHRISTMAS THEME DECORATIONS ===== */
+    .xmas-lights {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 18px;
+      display: flex;
+      justify-content: space-around;
+      pointer-events: none;
+      z-index: 9998;
+      overflow: hidden;
+    }
+
+    .xmas-bulb {
+      width: 10px;
+      height: 14px;
+      border-radius: 50%;
+      margin-top: -2px;
+      animation: xmas-twinkle 1.8s infinite alternate ease-in-out;
+    }
+
+    .xmas-bulb:nth-child(4n+1) { background: #ff4d4d; box-shadow: 0 2px 12px #ff4d4d; animation-delay: 0s; }
+    .xmas-bulb:nth-child(4n+2) { background: #ffd166; box-shadow: 0 2px 12px #ffd166; animation-delay: 0.4s; }
+    .xmas-bulb:nth-child(4n+3) { background: #2ec4b6; box-shadow: 0 2px 12px #2ec4b6; animation-delay: 0.8s; }
+    .xmas-bulb:nth-child(4n+4) { background: #52b788; box-shadow: 0 2px 12px #52b788; animation-delay: 1.2s; }
+
+    @keyframes xmas-twinkle {
+      0% { opacity: 0.55; transform: scale(0.92); }
+      100% { opacity: 1; transform: scale(1.1); }
+    }
+
+    .xmas-snow-container {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 9997;
+      overflow: hidden;
+    }
+
+    .xmas-flake {
+      position: absolute;
+      top: -20px;
+      color: #ffffff;
+      font-size: 14px;
+      user-select: none;
+      opacity: 0.85;
+      text-shadow: 0 0 6px rgba(255, 255, 255, 0.8);
+      animation: xmas-fall linear infinite;
+    }
+
+    @keyframes xmas-fall {
+      0% { transform: translateY(-20px) translateX(0) rotate(0deg); }
+      50% { transform: translateY(50vh) translateX(18px) rotate(180deg); }
+      100% { transform: translateY(105vh) translateX(-12px) rotate(360deg); }
+    }
+
+    /* Small festive ribbon banner right above products */
+    .xmas-greeting {
+      text-align: center;
+      padding: 8px 16px;
+      margin: 14px auto 4px;
+      max-width: 680px;
+      width: calc(100% - 24px);
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: #fff;
+      background: linear-gradient(90deg, #1b4332, #c1121f, #1b4332);
+      border-radius: 999px;
+      border: 1px solid rgba(255, 209, 102, 0.6);
+      letter-spacing: 0.3px;
+    }
   </style>
 </head>
 <body class="min-h-screen antialiased">
+
+  <!-- Christmas Lights & Snow -->
+  <div class="xmas-lights" id="xmasLights" aria-hidden="true"></div>
+  <div class="xmas-snow-container" id="xmasSnow" aria-hidden="true"></div>
 
   <!-- Background Snow Animation Canvas -->
   <canvas id="snowCanvas" aria-hidden="true"></canvas>
@@ -509,9 +643,8 @@
       </div>
     </header>
 
-    <!-- ===== PUMA-STYLE PARALLAX SCROLL BANNER ===== -->
+    <!-- ===== FULL-WIDTH EDGE-TO-EDGE PARALLAX SCROLL BANNER ===== -->
     <section class="hero-banner-wrapper" id="heroBanner" aria-label="Featured brand banner">
-      <div class="hero-banner-fallback" id="heroFallback"></div>
       <img
         id="heroBannerImg"
         src="banner.jpeg"
@@ -536,8 +669,11 @@
       </div>
     </section>
 
+    <!-- Holiday Greeting Banner -->
+    <div class="xmas-greeting">🎄 Merry Christmas &amp; Happy Holidays from 5 O' Clock Craftworks! ✨</div>
+
     <!-- ===== MAIN CONTENT ===== -->
-    <main id="catalogSection" class="max-w-6xl mx-auto w-full px-4 sm:px-6 py-10 sm:py-12 flex-1">
+    <main id="catalogSection" class="max-w-6xl mx-auto w-full px-4 sm:px-6 py-8 sm:py-10 flex-1">
       <!-- Search & Category Filter Controls -->
       <section class="mb-8 flex flex-col gap-4">
         <div class="relative max-w-md w-full mx-auto">
@@ -562,7 +698,7 @@
 
       <!-- Products Grid -->
       <section aria-label="Product catalog">
-        <div id="productsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div id="productsGrid" class="flex flex-wrap justify-center gap-6">
           <!-- Dynamically populated -->
         </div>
       </section>
@@ -607,9 +743,13 @@
     <footer class="mt-16 py-8 text-center text-sm" style="border-top: 1px solid var(--border); color: var(--text-muted);">
       <p class="font-display font-semibold text-base mb-1" style="color: var(--text);">5 O' Clock Craftworks</p>
       <p class="text-xs tracking-[0.18em] uppercase mb-3">CRAFTS AND CREATION</p>
-      <p class="text-xs">Questions or custom orders? Message us on WhatsApp at <span class="font-semibold">+91 82936 37962</span>.</p>
+      <p class="text-xs mb-4">Questions or custom orders? Message us on WhatsApp at <span class="font-semibold">+91 82936 37962</span>.</p>
+      <div class="pt-4 mt-4 max-w-md mx-auto text-xs space-y-1" style="border-top: 1px solid var(--border);">
+        <p class="font-semibold" style="color: var(--text);">Managed by DEBARGHA MANDAL</p>
+        <p>Contact: <a href="mailto:mondaldebargha791@gmail.com" class="hover:underline">mondaldebargha791@gmail.com</a></p>
+        <p>Ph: <a href="tel:9239065501" class="hover:underline">9239065501</a></p>
+      </div>
     </footer>
-  </div>
 
   <!-- ===== FULL-IMAGE SWIPEABLE PRODUCT MODAL ===== -->
   <div id="productModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalProductName">
@@ -674,18 +814,13 @@
 
   <!-- ===== APPLICATION SCRIPT ===== -->
   <script>
-    // ===== PRODUCT DATA (now with img2 for 2nd swipeable photo) =====
-    // Put your 2nd photos in the same folder with these exact names (or update img2 to match!)
+    // ===== PRODUCT DATA =====
     const PRODUCTS = [
-      { id: "PC-CH-001", name: "Charming Bloom", category: "keychains", price: 59, img: "charming.jpeg", img2: "charming2.jpeg", emoji: "🌸", gradient: "linear-gradient(135deg, #fde2e4, #fad2e1)" },
-      { id: "PC-DN-001", name: "Sweet Donut", category: "keychains", price: 59, img: "donut.jpeg", img2: "donut2.jpeg", emoji: "🍩", gradient: "linear-gradient(135deg, #fef3c7, #fde68a)" },
-      { id: "PC-PK-001", name: "Pookie Bear", category: "keychains", price: 59, img: "pookie.jpeg", img2: "pookie2.jpeg", emoji: "🧸", gradient: "linear-gradient(135deg, #e7d8c9, #d4beae)" },
-      { id: "PC-SF-001", name: "Sunflower Sunshine", category: "keychains", price: 59, img: "sunflower.jpeg", img2: "sunflower2.jpeg", emoji: "🌻", gradient: "linear-gradient(135deg, #fef9c3, #fcd34d)" },
-      { id: "PC-MT-001", name: "Mini Tulip", category: "keychains", price: 59, img: "mini tulip.jpeg", img2: "mini tulip2.jpeg", emoji: "🌷", gradient: "linear-gradient(135deg, #fce7f3, #f9a8d4)" },
-      { id: "PC-C1-001", name: "Tree of Life", category: "name-plates", price: 59, img: "tree.jpeg", img2: "tree2.jpeg", emoji: "🌳", gradient: "linear-gradient(135deg, #dcfce7, #bbf7d0)" },
-      { id: "PC-C2-001", name: "Flower Pot Plate", category: "pot-plates", price: 59, img: "pot.jpeg", img2: "pot2.jpeg", emoji: "🪴", gradient: "linear-gradient(135deg, #ffedd5, #fed7aa)" },
-      { id: "PC-C3-001", name: "Fragrant Bouquet", category: "bouquets", price: 59, img: "bouquet.jpeg", img2: "bouquet2.jpeg", emoji: "💐", gradient: "linear-gradient(135deg, #ede9fe, #ddd6fe)" },
-      { id: "PC-C4-001", name: "Rose Garland", category: "name-plates", price: 59, img: "rose.jpeg", img2: "rose2.jpeg", emoji: "🌹", gradient: "linear-gradient(135deg, #ffe4e6, #fecdd3)" },
+      { id: "PC-CH-001", name: "Charming Bloom", category: "keychains", price: 69, img: "charming.jpeg", img2: "charming2.jpeg", emoji: "🌸", gradient: "linear-gradient(135deg, #fde2e4, #fad2e1)" },
+      { id: "PC-DN-001", name: "Sweet Donut", category: "keychains", price: 79, img: "donut.jpeg", img2: "donut2.jpeg", emoji: "🍩", gradient: "linear-gradient(135deg, #fef3c7, #fde68a)" },
+      { id: "PC-PK-001", name: "Pookie Bow", category: "keychains", price: 69, img: "pookie.jpeg", img2: "pookie2.jpeg", emoji: "🧸", gradient: "linear-gradient(135deg, #e7d8c9, #d4beae)" },
+      { id: "PC-SF-001", name: "Sunflower Sunshine", category: "keychains", price: 79, img: "sunflower.jpeg", img2: "sunflower2.jpeg", emoji: "🌻", gradient: "linear-gradient(135deg, #fef9c3, #fcd34d)" },
+      { id: "PC-MT-001", name: "Mini Tulip", category: "keychains", price: 89, img: "mini tulip.jpeg", img2: "mini tulip2.jpeg", emoji: "🌷", gradient: "linear-gradient(135deg, #fce7f3, #f9a8d4)" },
     ];
 
     // ===== CONFIGURATION =====
@@ -761,29 +896,31 @@
       }
     }
 
-    // ===== PUMA-STYLE PARALLAX SCROLL EFFECT =====
+    // ===== SCROLL-LINKED BLUR & SUBTLE ZOOM FOR BANNER =====
     function initParallaxBanner() {
       const banner = document.getElementById("heroBanner");
       const img = document.getElementById("heroBannerImg");
-      const content = document.getElementById("heroContent");
-      if (!banner || !img || !content) return;
+      if (!banner || !img) return;
 
       let ticking = false;
-      function updateParallax() {
+
+      function updateBannerEffect() {
         const scrollY = window.scrollY;
         const bannerHeight = banner.offsetHeight;
-        if (scrollY <= bannerHeight + 100) {
+
+        if (scrollY <= bannerHeight + 120) {
           const progress = Math.min(Math.max(scrollY / bannerHeight, 0), 1);
-          img.style.transform = `translate3d(0, ${scrollY * 0.35}px, 0) scale(${1.06 + progress * 0.08})`;
-          content.style.transform = `translate3d(0, ${scrollY * 0.18}px, 0)`;
-          content.style.opacity = String(1 - progress * 1.15);
+          const blurPx = (progress * 14).toFixed(2);
+          img.style.filter = `blur(${blurPx}px)`;
+          img.style.transform = `translate3d(0, ${scrollY * 0.14}px, 0) scale(${1.02 + progress * 0.08})`;
         }
+
         ticking = false;
       }
 
       window.addEventListener("scroll", () => {
         if (!ticking) {
-          requestAnimationFrame(updateParallax);
+          requestAnimationFrame(updateBannerEffect);
           ticking = true;
         }
       }, { passive: true });
@@ -813,6 +950,7 @@
     }
 
     function createFallbackHTML(product, large = false) {
+      if (!product) return "";
       return `
         <div class="product-fallback" style="background: ${product.gradient};">
           <span style="font-size: ${large ? "5rem" : "3.75rem"}; line-height: 1; filter: drop-shadow(0 6px 12px rgba(0,0,0,0.12));">${product.emoji}</span>
@@ -867,7 +1005,7 @@
 
       if (filteredProducts.length === 0) {
         productsGrid.innerHTML = `
-          <div class="col-span-full text-center py-14 px-4 rounded-2xl" style="background: var(--card); border: 1px dashed var(--border); color: var(--text-muted);">
+          <div class="w-full max-w-md text-center py-14 px-4 rounded-2xl" style="background: var(--card); border: 1px dashed var(--border); color: var(--text-muted);">
             <p class="text-3xl mb-2">🔍</p>
             <p class="text-base font-medium">No products found matching your search.</p>
           </div>
@@ -896,7 +1034,7 @@
                 alt="${product.name} alternate view"
                 loading="lazy"
                 class="secondary-preview"
-                onerror="this.previousElementSibling?.classList.remove('has-secondary'); this.parentElement?.querySelector('.multi-img-badge')?.remove(); this.remove();"
+                onerror="this.remove(); this.previousElementSibling?.classList.remove('has-secondary');"
               />
               <span class="multi-img-badge">1/2 ⇄</span>
             ` : ""}
@@ -976,33 +1114,19 @@
       currentSlideIndex = 0;
 
       galleryTrack.innerHTML = currentGalleryImages
-        .map((src, i) => `
+        .map(
+          (src, i) => `
           <div class="gallery-slide">
             <img
               src="${src}"
               alt="${product.name} photo ${i + 1}"
               draggable="false"
+              onerror="this.parentElement.innerHTML = createFallbackHTML(PRODUCTS.find(p => p.id === '${product.id}'), true);"
             />
           </div>
-        `)
+        `
+        )
         .join("");
-
-      // Clean error fallback that keeps every slide perfectly centered
-      galleryTrack.querySelectorAll(".gallery-slide img").forEach((imgEl, i) => {
-        imgEl.addEventListener("error", () => {
-          imgEl.parentElement.innerHTML = `
-            <div class="product-fallback" style="background: ${product.gradient}; width: 100%; height: 100%; position: relative;">
-              <span style="font-size: 5rem; line-height: 1; filter: drop-shadow(0 6px 12px rgba(0,0,0,0.12));">${product.emoji}</span>
-              <span style="font-size: 0.72rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #4a3f3a; opacity: 0.75;">
-                ${formatCategory(product.category)}
-              </span>
-              <p style="position: absolute; bottom: 14px; color: #4a3f3a; font-size: 0.75rem; opacity: 0.8;">
-                Photo ${i + 1} (${currentGalleryImages[i]}) not found in folder
-              </p>
-            </div>
-          `;
-        });
-      });
 
       galleryDots.innerHTML = currentGalleryImages
         .map((_, i) => `<button type="button" class="gallery-dot ${i === 0 ? "active" : ""}" aria-label="View photo ${i + 1}"></button>`)
@@ -1125,7 +1249,11 @@
 
     // ===== CART =====
     function saveCart() {
-      localStorage.setItem("pipeCleanerCart", JSON.stringify(cart));
+      try {
+        localStorage.setItem("pipeCleanerCart", JSON.stringify(cart));
+      } catch (e) {
+        console.warn("Unable to save cart to localStorage:", e);
+      }
     }
 
     function addToCart(productId) {
@@ -1324,6 +1452,36 @@
       draw();
     }
 
+    // ===== CHRISTMAS LIGHTS & SNOWFALL =====
+    (function initChristmasTheme() {
+      const lights = document.getElementById("xmasLights");
+      if (lights) {
+        const count = Math.floor(window.innerWidth / 48);
+        for (let i = 0; i < count; i++) {
+          const bulb = document.createElement("span");
+          bulb.className = "xmas-bulb";
+          lights.appendChild(bulb);
+        }
+      }
+
+      const snow = document.getElementById("xmasSnow");
+      if (snow) {
+        const symbols = ["❄", "❅", "❆", "•"];
+        const flakeCount = window.innerWidth < 640 ? 22 : 38;
+        for (let i = 0; i < flakeCount; i++) {
+          const flake = document.createElement("span");
+          flake.className = "xmas-flake";
+          flake.textContent = symbols[Math.floor(Math.random() * symbols.length)];
+          flake.style.left = Math.random() * 100 + "vw";
+          flake.style.fontSize = (8 + Math.random() * 12) + "px";
+          flake.style.opacity = (0.4 + Math.random() * 0.55).toFixed(2);
+          flake.style.animationDuration = (7 + Math.random() * 9) + "s";
+          flake.style.animationDelay = (-Math.random() * 12) + "s";
+          snow.appendChild(flake);
+        }
+      }
+    })();
+
     // ===== EVENT LISTENERS =====
     function setupEventListeners() {
       if (themeToggle) themeToggle.addEventListener("click", toggleTheme);
@@ -1373,7 +1531,7 @@
     }
 
     // ===== INITIALIZE APP =====
-    document.addEventListener("DOMContentLoaded", () => {
+    window.addEventListener("DOMContentLoaded", () => {
       initTheme();
       initBrandAssets();
       initParallaxBanner();
