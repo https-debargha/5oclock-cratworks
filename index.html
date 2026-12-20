@@ -176,57 +176,17 @@
  
 
     /* ===== MOBILE-ONLY BANNER FIX ===== */
-    /* ===== MOBILE-ONLY BANNER FIX (NO CROPPING) ===== */
     @media (max-width: 768px) {
       .hero-banner-wrapper {
         height: auto !important;
-        min-height: 0 !important;
+        min-height: 240px !important;
         max-height: none !important;
-        padding: 0 !important;
-        display: block !important;
+        aspect-ratio: 16 / 9;
       }
 
       .hero-banner-img {
-        position: relative !important;
-        inset: auto !important;
-        width: 100% !important;
-        height: auto !important;
-        object-fit: contain !important;
+        object-fit: cover !important;
         object-position: center !important;
-        transform: none !important;
-        display: block !important;
-      }
-
-      /* Scale overlay text down cleanly so it fits inside the uncropped mobile banner */
-      .hero-banner-content {
-        position: absolute !important;
-        bottom: 0.45rem !important;
-        left: 50% !important;
-        transform: translateX(-50%) !important;
-        width: 94% !important;
-        padding: 0 0.5rem !important;
-        z-index: 2 !important;
-      }
-
-      .hero-banner-content > span {
-        font-size: 7px !important;
-        padding: 1px 6px !important;
-        margin-bottom: 2px !important;
-      }
-
-      .hero-banner-content h2 {
-        font-size: 1rem !important;
-        line-height: 1.1 !important;
-        margin-bottom: 2px !important;
-      }
-
-      .hero-banner-content p {
-        display: none !important; /* Keeps the small mobile banner clean and uncluttered */
-      }
-
-      .hero-banner-content a {
-        padding: 4px 12px !important;
-        font-size: 9px !important;
       }
     }
 
@@ -565,7 +525,37 @@
     }
     .toast.show { opacity: 1; transform: translateY(0); }
 
-    
+    /* ===== CHRISTMAS THEME DECORATIONS ===== */
+    .xmas-lights {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 18px;
+      display: flex;
+      justify-content: space-around;
+      pointer-events: none;
+      z-index: 9998;
+      overflow: hidden;
+    }
+
+    .xmas-bulb {
+      width: 10px;
+      height: 14px;
+      border-radius: 50%;
+      margin-top: -2px;
+      animation: xmas-twinkle 1.8s infinite alternate ease-in-out;
+    }
+
+    .xmas-bulb:nth-child(4n+1) { background: #ff4d4d; box-shadow: 0 2px 12px #ff4d4d; animation-delay: 0s; }
+    .xmas-bulb:nth-child(4n+2) { background: #ffd166; box-shadow: 0 2px 12px #ffd166; animation-delay: 0.4s; }
+    .xmas-bulb:nth-child(4n+3) { background: #2ec4b6; box-shadow: 0 2px 12px #2ec4b6; animation-delay: 0.8s; }
+    .xmas-bulb:nth-child(4n+4) { background: #52b788; box-shadow: 0 2px 12px #52b788; animation-delay: 1.2s; }
+
+    @keyframes xmas-twinkle {
+      0% { opacity: 0.55; transform: scale(0.92); }
+      100% { opacity: 1; transform: scale(1.1); }
+    }
 
     .xmas-snow-container {
       position: fixed;
@@ -611,8 +601,7 @@
 </head>
 <body class="min-h-screen antialiased">
 
-  <!-- Christmas Lights & Snow -->
-  
+
   <div class="xmas-snow-container" id="xmasSnow" aria-hidden="true"></div>
 
   <!-- Background Snow Animation Canvas -->
@@ -671,8 +660,6 @@
         <h2 class="font-display text-4xl sm:text-6xl font-bold tracking-tight mb-3 drop-shadow-lg">
           Cozy Pipe Cleaner Crafts
         </h2>
-        <p class="max-w-xl text-sm sm:text-base text-white/90 leading-relaxed mb-6 drop-shadow">
-          Handcrafted keychains, floral bouquets, name plates, and adorable keepsakes—tap any item to view the full photo and swipe for more angles.
         </p>
         <a href="#catalogSection" class="inline-flex items-center gap-2 px-7 py-3 rounded-full text-sm font-bold tracking-wide uppercase bg-white text-[#2c2420] hover:bg-[#f5ede6] transition shadow-xl">
           Shop Collection <span>↓</span>
