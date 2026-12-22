@@ -46,7 +46,6 @@
     }
 
     * { box-sizing: border-box; }
-
     html { scroll-behavior: smooth; }
 
     body {
@@ -72,7 +71,7 @@
 
     .app-shell { position: relative; z-index: 1; }
 
-    /* ===== HEADER ===== */
+    /* ===== STICKY HEADER ===== */
     .site-header {
       background-color: color-mix(in srgb, var(--bg) 88%, transparent);
       backdrop-filter: blur(12px);
@@ -80,7 +79,7 @@
       border-bottom: 1px solid var(--border);
     }
 
-    /* ===== FULL-WIDTH EDGE-TO-EDGE BANNER (55% VIEWPORT HEIGHT) ===== */
+    /* ===== FULL-WIDTH EDGE-TO-EDGE BANNER ===== */
     .hero-banner-wrapper {
       position: relative;
       width: 100%;
@@ -116,12 +115,6 @@
       margin-bottom: 0.25rem !important;
     }
 
-    .hero-banner-content p {
-      font-size: 0.75rem !important;
-      line-height: 1.3 !important;
-      margin-bottom: 0.5rem !important;
-    }
-
     .hero-banner-content a {
       padding: 0.45rem 1.25rem !important;
       font-size: 0.72rem !important;
@@ -146,7 +139,7 @@
       pointer-events: none;
     }
 
-    /* ===== MOBILE-ONLY BANNER FIX (NO CROPPING, NO BUTTON) ===== */
+    /* ===== MOBILE-ONLY BANNER FIX ===== */
     @media (max-width: 768px) {
       .hero-banner-wrapper {
         height: auto !important;
@@ -189,13 +182,6 @@
         margin-bottom: 2px !important;
       }
 
-      .hero-banner-content p {
-        display: block !important;
-        font-size: 0.58rem !important;
-        line-height: 1.25 !important;
-        margin-bottom: 0 !important;
-      }
-
       .hero-banner-content a {
         display: none !important;
       }
@@ -217,7 +203,7 @@
       box-shadow: 0 0 12px rgba(255, 209, 102, 0.45);
     }
 
-    /* ===== PRODUCT CARDS (1st photo only, glows on hover) ===== */
+    /* ===== PRODUCT CARDS ===== */
     .product-card {
       width: 340px;
       max-width: 100%;
@@ -306,7 +292,7 @@
       cursor: pointer;
       backdrop-filter: blur(4px);
       -webkit-backdrop-filter: blur(4px);
-      transition: transform 0.18s ease, background 0.2s ease;
+      transition: transform 0.18s ease, background 0.2s ease, border-color 0.2s ease;
     }
     .like-btn:hover { transform: scale(1.1); background: rgba(20, 15, 13, 0.78); }
     .like-btn:active { transform: scale(0.92); }
@@ -445,17 +431,24 @@
     }
     .cart-qty-btn:hover { background: var(--accent); color: #ffffff; border-color: var(--accent); }
 
-    /* ===== FULL-IMAGE SWIPEABLE MODAL ===== */
+    /* ===== FULL-IMAGE SWIPEABLE MODAL (SMOOTH POP-UP + REAL-TIME SWIPE) ===== */
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background-color: rgba(15, 11, 10, 0.76);
-      backdrop-filter: blur(6px);
+      background-color: rgba(15, 11, 10, 0.78);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
       display: none;
       align-items: center;
       justify-content: center;
       padding: 1rem;
       z-index: 50;
+      opacity: 0;
+      transition: opacity 0.25s ease;
+    }
+
+    .modal-backdrop.is-open {
+      opacity: 1;
     }
 
     .modal-content {
@@ -466,15 +459,18 @@
       width: 100%;
       max-height: 92vh;
       overflow-y: auto;
-      box-shadow: 0 25px 60px -15px rgba(0, 0, 0, 0.55);
+      box-shadow: 0 28px 65px -15px rgba(0, 0, 0, 0.6);
       position: relative;
-      animation: modalIn 0.22s ease-out;
       margin-inline: auto;
+      transform: scale(0.82) translateY(22px);
+      opacity: 0;
+      transition: transform 0.34s cubic-bezier(0.22, 1.28, 0.36, 1), opacity 0.24s ease;
+      will-change: transform, opacity;
     }
 
-    @keyframes modalIn {
-      from { opacity: 0; transform: scale(0.95) translateY(8px); }
-      to { opacity: 1; transform: scale(1) translateY(0); }
+    .modal-backdrop.is-open .modal-content {
+      transform: scale(1) translateY(0);
+      opacity: 1;
     }
 
     .gallery-viewport {
@@ -485,13 +481,23 @@
       overflow: hidden;
       touch-action: pan-y;
       user-select: none;
+      cursor: grab;
+    }
+
+    .gallery-viewport:active {
+      cursor: grabbing;
     }
 
     .gallery-track {
       display: flex;
       width: 100%;
       height: 100%;
-      transition: transform 0.35s cubic-bezier(0.25, 0.8, 0.25, 1);
+      transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: transform;
+    }
+
+    .gallery-track.is-dragging {
+      transition: none !important;
     }
 
     .gallery-slide {
@@ -513,6 +519,17 @@
       height: auto;
       object-fit: contain;
       border-radius: 0.5rem;
+      transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.38s ease;
+    }
+
+    .gallery-slide.is-active img {
+      transform: scale(1);
+      opacity: 1;
+    }
+
+    .gallery-slide:not(.is-active) img {
+      transform: scale(0.92);
+      opacity: 0.65;
     }
 
     .gallery-nav-btn {
@@ -647,11 +664,7 @@
 <body class="min-h-screen antialiased">
 
   <div class="xmas-snow-container" id="xmasSnow" aria-hidden="true"></div>
-
-  <!-- Background Snow Animation Canvas -->
   <canvas id="snowCanvas" aria-hidden="true"></canvas>
-
-  <!-- Toast Feedback -->
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
   <div class="app-shell flex flex-col min-h-screen">
@@ -660,12 +673,7 @@
       <div class="max-w-6xl mx-auto px-3 sm:px-6 py-2 sm:py-3.5 flex items-center justify-between gap-2 sm:gap-4">
         <a href="#" class="flex items-center gap-2 sm:gap-3 min-w-0">
           <div class="w-8 h-8 sm:w-11 sm:h-11 rounded-lg sm:rounded-xl overflow-hidden flex items-center justify-center shadow-sm shrink-0" style="background: var(--accent-soft); color: var(--accent); border: 1px solid var(--border);">
-            <img
-              id="brandLogo"
-              src="log.jpeg"
-              alt="5 O' Clock Craftworks Logo"
-              class="w-full h-full object-cover"
-            />
+            <img id="brandLogo" src="log.jpeg" alt="5 O' Clock Craftworks Logo" class="w-full h-full object-cover" />
           </div>
           <div class="min-w-0">
             <h1 class="font-display text-sm sm:text-xl font-bold leading-tight tracking-tight whitespace-nowrap truncate">5 O' Clock Craftworks</h1>
@@ -686,14 +694,9 @@
       </div>
     </header>
 
-    <!-- ===== FULL-WIDTH EDGE-TO-EDGE PARALLAX SCROLL BANNER ===== -->
+    <!-- ===== FULL-WIDTH PARALLAX BANNER ===== -->
     <section class="hero-banner-wrapper" id="heroBanner" aria-label="Featured brand banner">
-      <img
-        id="heroBannerImg"
-        src="banner.jpeg"
-        alt="5 O' Clock Craftworks Banner"
-        class="hero-banner-img"
-      />
+      <img id="heroBannerImg" src="banner.jpeg" alt="5 O' Clock Craftworks Banner" class="hero-banner-img" />
       <div class="hero-banner-overlay"></div>
 
       <div class="hero-banner-content" id="heroContent">
@@ -711,14 +714,14 @@
 
     <!-- ===== MAIN CONTENT ===== -->
     <main id="catalogSection" class="max-w-6xl mx-auto w-full px-4 sm:px-6 py-8 sm:py-10 flex-1">
-      <!-- Search & Category Filter Controls -->
-      <section class="mb-6 flex flex-col gap-4">
+      <!-- Search & Category Filters -->
+      <section class="mb-8 flex flex-col gap-4">
         <div class="relative max-w-md w-full mx-auto">
           <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-base opacity-60">🔍</span>
           <input
             type="search"
             id="productSearch"
-            placeholder="FIND YOUR LOVED ONE HERE..."
+            placeholder="Search by product name or ID (e.g. Love, Sunshine)..."
             class="w-full pl-10 pr-4 py-3 rounded-xl text-sm outline-none transition"
             style="background: var(--card); border: 1px solid var(--border); color: var(--text);"
           />
@@ -736,9 +739,7 @@
 
       <!-- Products Grid -->
       <section aria-label="Product catalog">
-        <div id="productsGrid" class="flex flex-wrap justify-center gap-6">
-          <!-- Dynamically populated -->
-        </div>
+        <div id="productsGrid" class="flex flex-wrap justify-center gap-6"></div>
       </section>
 
       <!-- Main Cart Section -->
@@ -793,13 +794,16 @@
   <!-- ===== FULL-IMAGE SWIPEABLE PRODUCT MODAL ===== -->
   <div id="productModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalProductName">
     <div class="modal-content">
+      <!-- Like button replaces the X close button -->
       <button
         type="button"
-        class="modal-close absolute top-3 right-3 w-9 h-9 rounded-full flex items-center justify-center text-lg font-bold shadow-md z-10 cursor-pointer"
-        style="background: rgba(20,15,13,0.65); color: #ffffff; border: 1px solid rgba(255,255,255,0.25);"
-        aria-label="Close modal"
+        id="modalLikeBtn"
+        class="like-btn"
+        style="top: 0.75rem; right: 0.75rem; width: 40px; height: 40px; font-size: 1.15rem; z-index: 10;"
+        aria-label="Like product"
+        aria-pressed="false"
       >
-        ×
+        ♡
       </button>
 
       <!-- Swipeable full-image carousel -->
@@ -832,7 +836,7 @@
           </button>
         </div>
         <button type="button" id="modalCancelBtn" class="w-full mt-3 py-2 text-sm font-medium rounded-lg hover:underline cursor-pointer" style="color: var(--text-muted);">
-          Cancel
+          Close
         </button>
       </div>
     </div>
@@ -866,7 +870,7 @@
     const WHATSAPP_NUMBER = "+918293637962";
 
     // Paste your Firebase Realtime Database URL here (no trailing slash)
-    const FIREBASE_DB_URL = "https://fiveoclock-cratworks-default-rtdb.firebaseio.com/";
+    const FIREBASE_DB_URL = "hhttps://fiveoclock-cratworks-default-rtdb.firebaseio.com/likes";
 
     // ===== STATE =====
     let cart = JSON.parse(localStorage.getItem("pipeCleanerCart")) || [];
@@ -876,12 +880,15 @@
     let toastTimer = null;
     let currentGalleryImages = [];
     let currentSlideIndex = 0;
+    let isModalOpen = false;
+    let activeModalProductId = null;
 
     // ===== DOM ELEMENTS =====
     const productsGrid = document.getElementById("productsGrid");
     const productSearch = document.getElementById("productSearch");
     const filterBtns = document.querySelectorAll(".filter-btn");
     const productModal = document.getElementById("productModal");
+    const modalLikeBtn = document.getElementById("modalLikeBtn");
     const galleryViewport = document.getElementById("galleryViewport");
     const galleryTrack = document.getElementById("galleryTrack");
     const galleryPrev = document.getElementById("galleryPrev");
@@ -895,7 +902,6 @@
     const modalBuyBtn = document.getElementById("modalBuyBtn");
     const modalAddToCartBtn = document.getElementById("modalAddToCartBtn");
     const modalCancelBtn = document.getElementById("modalCancelBtn");
-    const modalCloseBtn = document.querySelector(".modal-close");
     const themeToggle = document.querySelector(".theme-toggle");
     const cartItems = document.getElementById("cartItems");
     const checkoutBtn = document.getElementById("checkoutBtn");
@@ -908,16 +914,16 @@
     const closeCartPopupBtn = document.getElementById("closeCartPopupBtn");
     const toastEl = document.getElementById("toast");
 
-    // ===== LIKES (LOCAL + PRIVATE FIREBASE SYNC) =====
+    // ===== LIKES (LOCAL + PRIVATE FIREBASE SYNC BY PRODUCT NAME) =====
     function updateLikedCountUI() {
       const badge = document.getElementById("likedCountBadge");
       if (badge) badge.textContent = likedItems.length;
     }
 
-    async function syncLikeToFirebase(productId, delta) {
+    async function syncLikeToFirebase(productName, delta) {
       if (!FIREBASE_DB_URL || FIREBASE_DB_URL.includes("YOUR-PROJECT-ID")) return;
       try {
-        await fetch(`${FIREBASE_DB_URL}/likes/${encodeURIComponent(productId)}.json`, {
+        await fetch(`${FIREBASE_DB_URL}/likes/${encodeURIComponent(productName)}.json`, {
           method: "PUT",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ ".sv": { increment: delta } }),
@@ -927,17 +933,19 @@
       }
     }
 
-    function toggleLike(productId, btnEl) {
+    function toggleLike(productId) {
+      const product = PRODUCTS.find((p) => p.id === productId);
+      const firebaseKey = product ? product.name : productId;
       const index = likedItems.indexOf(productId);
       const isNowLiked = index === -1;
 
       if (isNowLiked) {
         likedItems.push(productId);
-        syncLikeToFirebase(productId, 1);
+        syncLikeToFirebase(firebaseKey, 1);
         showToast("Added to your liked items ❤️");
       } else {
         likedItems.splice(index, 1);
-        syncLikeToFirebase(productId, -1);
+        syncLikeToFirebase(firebaseKey, -1);
         showToast("Removed from liked items");
       }
 
@@ -945,11 +953,12 @@
         localStorage.setItem("pipeCleanerLikes", JSON.stringify(likedItems));
       } catch (e) {}
 
-      if (btnEl) {
-        btnEl.classList.toggle("liked", isNowLiked);
-        btnEl.textContent = isNowLiked ? "❤️" : "♡";
-        btnEl.setAttribute("aria-pressed", isNowLiked);
-      }
+      // Sync heart button on product card and inside modal
+      document.querySelectorAll(`.like-btn[data-id="${productId}"]`).forEach((el) => {
+        el.classList.toggle("liked", isNowLiked);
+        el.textContent = isNowLiked ? "❤️" : "♡";
+        el.setAttribute("aria-pressed", isNowLiked);
+      });
 
       updateLikedCountUI();
       if (currentFilter === "liked") renderProducts();
@@ -963,11 +972,8 @@
       if (brandLogo) {
         brandLogo.onerror = () => {
           logoIdx++;
-          if (logoIdx < logoCandidates.length) {
-            brandLogo.src = logoCandidates[logoIdx];
-          } else {
-            brandLogo.parentElement.innerHTML = '<span class="text-xl">🌸</span>';
-          }
+          if (logoIdx < logoCandidates.length) brandLogo.src = logoCandidates[logoIdx];
+          else brandLogo.parentElement.innerHTML = '<span class="text-xl">🌸</span>';
         };
       }
 
@@ -977,11 +983,8 @@
       if (heroBannerImg) {
         heroBannerImg.onerror = () => {
           bannerIdx++;
-          if (bannerIdx < bannerCandidates.length) {
-            heroBannerImg.src = bannerCandidates[bannerIdx];
-          } else {
-            heroBannerImg.style.opacity = "0";
-          }
+          if (bannerIdx < bannerCandidates.length) heroBannerImg.src = bannerCandidates[bannerIdx];
+          else heroBannerImg.style.opacity = "0";
         };
       }
     }
@@ -997,14 +1000,12 @@
       function updateBannerEffect() {
         const scrollY = window.scrollY;
         const bannerHeight = banner.offsetHeight;
-
         if (scrollY <= bannerHeight + 120) {
           const progress = Math.min(Math.max(scrollY / bannerHeight, 0), 1);
           const blurPx = (progress * 14).toFixed(2);
           img.style.filter = `blur(${blurPx}px)`;
           img.style.transform = `translate3d(0, ${scrollY * 0.14}px, 0) scale(${1.02 + progress * 0.08})`;
         }
-
         ticking = false;
       }
 
@@ -1078,7 +1079,7 @@
       }
     }
 
-    // ===== RENDER PRODUCTS (1st photo only on card) =====
+    // ===== RENDER PRODUCTS =====
     function renderProducts() {
       if (!productsGrid) return;
 
@@ -1112,6 +1113,7 @@
 
         const totalPhotos = [product.img, product.img2, product.img3].filter(Boolean).length;
         const isLiked = likedItems.includes(product.id);
+
         card.innerHTML = `
           <div class="product-img">
             <img
@@ -1176,14 +1178,18 @@
       productsGrid.querySelectorAll(".like-btn").forEach((btn) => {
         btn.addEventListener("click", (e) => {
           e.stopPropagation();
-          toggleLike(btn.dataset.id, btn);
+          toggleLike(btn.dataset.id);
         });
       });
     }
 
     // ===== SWIPEABLE FULL-IMAGE MODAL GALLERY =====
     function updateGalleryPosition() {
-      galleryTrack.style.transform = `translateX(-${currentSlideIndex * 100}%)`;
+      galleryTrack.style.transform = `translate3d(-${currentSlideIndex * 100}%, 0, 0)`;
+
+      const slides = galleryTrack.querySelectorAll(".gallery-slide");
+      slides.forEach((s, idx) => s.classList.toggle("is-active", idx === currentSlideIndex));
+
       const dots = galleryDots.querySelectorAll(".gallery-dot");
       dots.forEach((d, idx) => d.classList.toggle("active", idx === currentSlideIndex));
 
@@ -1207,6 +1213,7 @@
       const product = PRODUCTS.find((p) => p.id === productId);
       if (!product || !productModal) return;
 
+      activeModalProductId = productId;
       currentGalleryImages = [product.img];
       if (product.img2) currentGalleryImages.push(product.img2);
       if (product.img3) currentGalleryImages.push(product.img3);
@@ -1215,7 +1222,7 @@
       galleryTrack.innerHTML = currentGalleryImages
         .map(
           (src, i) => `
-          <div class="gallery-slide">
+          <div class="gallery-slide ${i === 0 ? "is-active" : ""}">
             <img
               src="${src}"
               alt="${product.name} photo ${i + 1}"
@@ -1235,6 +1242,18 @@
         dot.addEventListener("click", () => goToSlide(i));
       });
 
+      if (modalLikeBtn) {
+        const isLiked = likedItems.includes(productId);
+        modalLikeBtn.dataset.id = productId;
+        modalLikeBtn.classList.toggle("liked", isLiked);
+        modalLikeBtn.textContent = isLiked ? "❤️" : "♡";
+        modalLikeBtn.setAttribute("aria-pressed", isLiked);
+        modalLikeBtn.onclick = (e) => {
+          e.stopPropagation();
+          toggleLike(productId);
+        };
+      }
+
       updateGalleryPosition();
 
       modalProductName.textContent = product.name;
@@ -1250,53 +1269,98 @@
         closeModal();
       };
 
+      // Smooth pop-up entrance
       productModal.style.display = "flex";
       document.body.style.overflow = "hidden";
+      requestAnimationFrame(() => {
+        productModal.classList.add("is-open");
+      });
+
+      // Push history state so Back button closes only the modal
+      if (!isModalOpen) {
+        history.pushState({ modalOpen: true }, "");
+        isModalOpen = true;
+      }
     }
 
-    function closeModal() {
-      if (!productModal) return;
-      productModal.style.display = "none";
+    function closeModal(fromPopState = false) {
+      if (!productModal || !isModalOpen) return;
+      isModalOpen = false;
+      productModal.classList.remove("is-open");
       document.body.style.overflow = "";
+
+      setTimeout(() => {
+        if (!isModalOpen) productModal.style.display = "none";
+      }, 260);
+
+      if (!fromPopState && history.state && history.state.modalOpen) {
+        history.back();
+      }
     }
+
+    // Android / browser Back button closes only the modal
+    window.addEventListener("popstate", () => {
+      if (isModalOpen) closeModal(true);
+    });
 
     function setupSwipeGesture() {
       if (!galleryViewport) return;
       let startX = 0;
+      let currentX = 0;
       let isDragging = false;
 
-      // Touch swipe (mobile)
-      galleryViewport.addEventListener("touchstart", (e) => {
-        startX = e.touches[0].clientX;
+      function startDrag(clientX) {
+        if (currentGalleryImages.length <= 1) return;
+        startX = clientX;
+        currentX = clientX;
         isDragging = true;
-      }, { passive: true });
+        galleryTrack.classList.add("is-dragging");
+      }
 
-      galleryViewport.addEventListener("touchend", (e) => {
+      function moveDrag(clientX) {
+        if (!isDragging) return;
+        currentX = clientX;
+        const deltaX = currentX - startX;
+        const viewportWidth = galleryViewport.offsetWidth || 1;
+        const percentDelta = (deltaX / viewportWidth) * 100;
+
+        // Rubber-band resistance at first/last slide
+        const atEdge =
+          (currentSlideIndex === 0 && deltaX > 0) ||
+          (currentSlideIndex === currentGalleryImages.length - 1 && deltaX < 0);
+        const resistedDelta = atEdge ? percentDelta * 0.28 : percentDelta;
+
+        galleryTrack.style.transform = `translate3d(${-currentSlideIndex * 100 + resistedDelta}%, 0, 0)`;
+      }
+
+      function endDrag() {
         if (!isDragging) return;
         isDragging = false;
-        const diff = e.changedTouches[0].clientX - startX;
-        if (Math.abs(diff) > 40) {
-          if (diff < 0) goToSlide(currentSlideIndex + 1);
-          else goToSlide(currentSlideIndex - 1);
+        galleryTrack.classList.remove("is-dragging");
+
+        const deltaX = currentX - startX;
+        const threshold = (galleryViewport.offsetWidth || 300) * 0.16;
+
+        if (deltaX < -threshold && currentSlideIndex < currentGalleryImages.length - 1) {
+          currentSlideIndex++;
+        } else if (deltaX > threshold && currentSlideIndex > 0) {
+          currentSlideIndex--;
         }
-      }, { passive: true });
+        updateGalleryPosition();
+      }
+
+      // Touch swipe (mobile)
+      galleryViewport.addEventListener("touchstart", (e) => startDrag(e.touches[0].clientX), { passive: true });
+      galleryViewport.addEventListener("touchmove", (e) => moveDrag(e.touches[0].clientX), { passive: true });
+      galleryViewport.addEventListener("touchend", endDrag, { passive: true });
 
       // Mouse drag swipe (desktop)
       galleryViewport.addEventListener("mousedown", (e) => {
         if (e.target.closest("button")) return;
-        startX = e.clientX;
-        isDragging = true;
+        startDrag(e.clientX);
       });
-
-      window.addEventListener("mouseup", (e) => {
-        if (!isDragging) return;
-        isDragging = false;
-        const diff = e.clientX - startX;
-        if (Math.abs(diff) > 40) {
-          if (diff < 0) goToSlide(currentSlideIndex + 1);
-          else goToSlide(currentSlideIndex - 1);
-        }
-      });
+      window.addEventListener("mousemove", (e) => moveDrag(e.clientX));
+      window.addEventListener("mouseup", endDrag);
     }
 
     // ===== WHATSAPP =====
@@ -1594,15 +1658,14 @@
       if (galleryPrev) galleryPrev.addEventListener("click", () => goToSlide(currentSlideIndex - 1));
       if (galleryNext) galleryNext.addEventListener("click", () => goToSlide(currentSlideIndex + 1));
 
-      if (modalCloseBtn) modalCloseBtn.addEventListener("click", closeModal);
-      if (modalCancelBtn) modalCancelBtn.addEventListener("click", closeModal);
+      if (modalCancelBtn) modalCancelBtn.addEventListener("click", () => closeModal());
       if (productModal) {
         productModal.addEventListener("click", (e) => {
           if (e.target === productModal) closeModal();
         });
       }
       document.addEventListener("keydown", (e) => {
-        if (productModal && productModal.style.display === "flex") {
+        if (isModalOpen) {
           if (e.key === "Escape") closeModal();
           if (e.key === "ArrowLeft") goToSlide(currentSlideIndex - 1);
           if (e.key === "ArrowRight") goToSlide(currentSlideIndex + 1);
