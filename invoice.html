@@ -1,0 +1,785 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Invoice Maker — 5 O' Clock Craftworks</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,500&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg: #efe6da;
+      --paper: #f6efe6;
+      --espresso: #3a2b22;
+      --mocha: #8c6a50;
+      --mocha-light: #b5947a;
+      --border: #d9c7b4;
+      --soft: #ebe0d2;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      font-family: "Inter", sans-serif;
+      background-color: var(--bg);
+      color: var(--espresso);
+      margin: 0;
+    }
+    .font-display { font-family: "Playfair Display", serif; }
+
+    .field {
+      width: 100%;
+      padding: 0.52rem 0.72rem;
+      border-radius: 0.6rem;
+      border: 1px solid var(--border);
+      background-color: #fffdf9;
+      font-size: 0.85rem;
+      color: var(--espresso);
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .field:focus {
+      border-color: var(--mocha);
+      box-shadow: 0 0 0 3px rgba(140, 106, 80, 0.16);
+    }
+
+    /* ===== DESIGN 1: BOTANICAL COFFEE FRAME ===== */
+    .invoice-outer {
+      background-color: var(--paper);
+      padding: 14px;
+      border-radius: 1rem;
+      box-shadow: 0 20px 45px -16px rgba(58, 43, 34, 0.22);
+      position: relative;
+      border: 2px solid var(--mocha);
+    }
+
+    .invoice-inner {
+      border: 1px solid var(--mocha-light);
+      border-radius: 0.65rem;
+      padding: 2rem 1.75rem;
+      position: relative;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at top left, rgba(212, 165, 165, 0.12), transparent 28%),
+        radial-gradient(circle at bottom right, rgba(163, 184, 153, 0.12), transparent 28%),
+        var(--paper);
+    }
+
+    .corner-flower {
+      position: absolute;
+      width: 64px;
+      height: 64px;
+      pointer-events: none;
+      opacity: 0.78;
+    }
+    .corner-tl { top: 4px; left: 4px; }
+    .corner-tr { top: 4px; right: 4px; transform: scaleX(-1); }
+    .corner-bl { bottom: 4px; left: 4px; transform: scaleY(-1); }
+    .corner-br { bottom: 4px; right: 4px; transform: scale(-1, -1); }
+
+    .tab-btn {
+      padding: 0.45rem 1rem;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: #fffdf9;
+      color: var(--mocha);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .tab-btn.active {
+      background: var(--espresso);
+      color: #f6efe6;
+      border-color: var(--espresso);
+    }
+
+    /* ===== CLEAN PRINT / PDF ===== */
+    @media print {
+      body { background: #ffffff !important; }
+      .no-print { display: none !important; }
+      .print-only-full {
+        grid-column: 1 / -1 !important;
+        max-width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+      }
+      .invoice-outer {
+        box-shadow: none !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      .invoice-inner {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      @page { margin: 10mm; }
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased">
+
+  <!-- Top Header -->
+  <header class="no-print sticky top-0 z-20 bg-[#efe6da]/92 backdrop-blur border-b border-[#d9c7b4]">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <img src="log.jpeg" alt="Logo" onerror="this.style.display='none'" class="w-9 h-9 rounded-lg object-cover border border-[#c7b29c]" />
+        <div class="min-w-0">
+          <h1 class="font-display font-bold text-base sm:text-lg leading-tight truncate">5 O' Clock Craftworks</h1>
+          <p class="text-[10px] uppercase tracking-[0.18em] text-[#8c6a50]">Invoice & Records</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <button type="button" class="tab-btn active" id="tabCreate">Create Bill</button>
+        <button type="button" class="tab-btn" id="tabRecords">Records (<span id="recordCount">0</span>)</button>
+        <a href="index.html" class="hidden sm:inline-block px-3 py-1.5 rounded-full text-xs font-semibold border border-[#d9c7b4] bg-[#fffdf9] hover:border-[#8c6a50] transition">
+          ← Store
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
+
+    <!-- ===== VIEW 1: CREATE BILL ===== -->
+    <div id="createView" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+      <!-- Left: Controls -->
+      <section class="no-print lg:col-span-5 space-y-4">
+        <!-- Bill & Customer -->
+        <div class="bg-[#fffdf9] border border-[#d9c7b4] rounded-2xl p-5 shadow-sm space-y-3.5">
+          <div class="flex items-center justify-between">
+            <h2 class="font-display font-bold text-lg">Bill Details</h2>
+            <button type="button" id="newInvoiceBtn" class="text-xs font-semibold text-[#8c6a50] hover:underline cursor-pointer">
+              + Reset Form
+            </button>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-medium text-[#8c6a50] mb-1">Bill No.</label>
+              <input type="text" id="invNumber" class="field font-semibold" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-[#8c6a50] mb-1">Date</label>
+              <input type="date" id="invDate" class="field" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-medium text-[#8c6a50] mb-1">Customer Name</label>
+            <input type="text" id="custName" class="field" placeholder="e.g. Riya Sen" />
+          </div>
+
+          <div>
+            <label class="block text-xs font-medium text-[#8c6a50] mb-1">WhatsApp / Phone</label>
+            <input type="tel" id="custPhone" class="field" placeholder="e.g. 9876543210" />
+          </div>
+
+          <div>
+            <label class="block text-xs font-medium text-[#8c6a50] mb-1">Address / Note</label>
+            <textarea id="custAddress" class="field" rows="2" placeholder="Delivery address or gift note..." style="resize: none;"></textarea>
+          </div>
+        </div>
+
+        <!-- Add Items -->
+        <div class="bg-[#fffdf9] border border-[#d9c7b4] rounded-2xl p-5 shadow-sm space-y-3.5">
+          <h2 class="font-display font-bold text-lg">Add Products</h2>
+
+          <div>
+            <label class="block text-xs font-medium text-[#8c6a50] mb-1">Pick from Catalog</label>
+            <select id="productSelect" class="field">
+              <option value="">-- Choose a product or type custom below --</option>
+            </select>
+          </div>
+
+          <div class="grid grid-cols-12 gap-2.5">
+            <div class="col-span-6">
+              <label class="block text-xs font-medium text-[#8c6a50] mb-1">Item Name</label>
+              <input type="text" id="itemNameInput" class="field" placeholder="Product name" />
+            </div>
+            <div class="col-span-3">
+              <label class="block text-xs font-medium text-[#8c6a50] mb-1">Price (₹)</label>
+              <input type="number" id="itemPriceInput" class="field" min="0" placeholder="0" />
+            </div>
+            <div class="col-span-3">
+              <label class="block text-xs font-medium text-[#8c6a50] mb-1">Qty</label>
+              <input type="number" id="itemQtyInput" class="field" min="1" value="1" />
+            </div>
+          </div>
+
+          <button type="button" id="addItemBtn" class="w-full py-2.5 rounded-xl text-sm font-semibold text-[#f6efe6] bg-[#3a2b22] hover:bg-[#4e3a2e] transition cursor-pointer">
+            + Add Item to Bill
+          </button>
+        </div>
+
+        <!-- Discount, Delivery & Payment -->
+        <div class="bg-[#fffdf9] border border-[#d9c7b4] rounded-2xl p-5 shadow-sm space-y-3.5">
+          <div class="flex items-center justify-between">
+            <h2 class="font-display font-bold text-lg">Charges & Payment</h2>
+            <span class="text-[10px] font-medium px-2 py-0.5 rounded-full bg-[#ebe0d2] text-[#5c4333]">Auto Delivery</span>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-medium text-[#8c6a50] mb-1">Discount (₹)</label>
+              <input type="number" id="discountInput" class="field" min="0" value="0" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-[#8c6a50] mb-1">Delivery (₹)</label>
+              <input type="number" id="deliveryInput" class="field" min="0" value="40" />
+              <p class="text-[10px] text-[#8c6a50] mt-1">&lt;₹250: ₹40 • ₹250+: ₹20 • &gt;₹500: ₹0</p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-medium text-[#8c6a50] mb-1">Payment Status</label>
+              <select id="paymentStatus" class="field">
+                <option value="Paid">Paid</option>
+                <option value="Pending">Pending</option>
+                <option value="Advance Paid">Advance Paid</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-[#8c6a50] mb-1">Mode</label>
+              <input type="text" id="paymentNote" class="field" value="UPI" placeholder="UPI / Cash" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2 pt-1">
+            <button type="button" id="saveRecordBtn" class="py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold text-[#f6efe6] bg-[#8c6a50] hover:bg-[#755740] transition cursor-pointer">
+              💾 Save Bill & Next
+            </button>
+            <button type="button" id="printBtn" class="py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold text-[#3a2b22] bg-[#ebe0d2] hover:bg-[#dfd0bd] transition cursor-pointer">
+              🖨️ Print / PDF
+            </button>
+          </div>
+
+          <button type="button" id="shareJpgBtn" class="w-full py-2.5 rounded-xl text-sm font-semibold text-white bg-[#25d366] hover:bg-[#1ebc59] transition flex items-center justify-center gap-2 cursor-pointer">
+            <span>🖼️</span> Export / Share JPG to WhatsApp
+          </button>
+        </div>
+      </section>
+
+      <!-- Right: Live Invoice Preview (Design 1: Botanical Coffee Frame) -->
+      <section class="print-only-full lg:col-span-7">
+        <div class="invoice-outer" id="invoiceCapture">
+          <div class="invoice-inner">
+
+            <!-- Floral Corner Sprigs (4 corners) -->
+            <svg class="corner-flower corner-tl" viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M6 68C10 42 26 22 66 8" stroke="#8c6a50" stroke-width="1.3" stroke-linecap="round"/>
+              <path d="M18 44C12 38 12 28 20 26C24 34 22 40 18 44Z" fill="#a3b899" opacity="0.65"/>
+              <path d="M36 26C32 18 36 10 44 12C44 20 40 24 36 26Z" fill="#a3b899" opacity="0.65"/>
+              <circle cx="24" cy="22" r="6" fill="#e6b8b8" opacity="0.85"/>
+              <circle cx="24" cy="22" r="2.2" fill="#8c6a50"/>
+              <circle cx="14" cy="34" r="3.5" fill="#d9c0a3"/>
+              <circle cx="38" cy="14" r="3" fill="#e6b8b8" opacity="0.8"/>
+            </svg>
+            <svg class="corner-flower corner-tr" viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M6 68C10 42 26 22 66 8" stroke="#8c6a50" stroke-width="1.3" stroke-linecap="round"/>
+              <path d="M18 44C12 38 12 28 20 26C24 34 22 40 18 44Z" fill="#a3b899" opacity="0.65"/>
+              <path d="M36 26C32 18 36 10 44 12C44 20 40 24 36 26Z" fill="#a3b899" opacity="0.65"/>
+              <circle cx="24" cy="22" r="6" fill="#e6b8b8" opacity="0.85"/>
+              <circle cx="24" cy="22" r="2.2" fill="#8c6a50"/>
+              <circle cx="14" cy="34" r="3.5" fill="#d9c0a3"/>
+              <circle cx="38" cy="14" r="3" fill="#e6b8b8" opacity="0.8"/>
+            </svg>
+            <svg class="corner-flower corner-bl" viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M6 68C10 42 26 22 66 8" stroke="#8c6a50" stroke-width="1.3" stroke-linecap="round"/>
+              <path d="M18 44C12 38 12 28 20 26C24 34 22 40 18 44Z" fill="#a3b899" opacity="0.65"/>
+              <path d="M36 26C32 18 36 10 44 12C44 20 40 24 36 26Z" fill="#a3b899" opacity="0.65"/>
+              <circle cx="24" cy="22" r="6" fill="#e6b8b8" opacity="0.85"/>
+              <circle cx="24" cy="22" r="2.2" fill="#8c6a50"/>
+              <circle cx="14" cy="34" r="3.5" fill="#d9c0a3"/>
+              <circle cx="38" cy="14" r="3" fill="#e6b8b8" opacity="0.8"/>
+            </svg>
+            <svg class="corner-flower corner-br" viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M6 68C10 42 26 22 66 8" stroke="#8c6a50" stroke-width="1.3" stroke-linecap="round"/>
+              <path d="M18 44C12 38 12 28 20 26C24 34 22 40 18 44Z" fill="#a3b899" opacity="0.65"/>
+              <path d="M36 26C32 18 36 10 44 12C44 20 40 24 36 26Z" fill="#a3b899" opacity="0.65"/>
+              <circle cx="24" cy="22" r="6" fill="#e6b8b8" opacity="0.85"/>
+              <circle cx="24" cy="22" r="2.2" fill="#8c6a50"/>
+              <circle cx="14" cy="34" r="3.5" fill="#d9c0a3"/>
+              <circle cx="38" cy="14" r="3" fill="#e6b8b8" opacity="0.8"/>
+            </svg>
+
+            <!-- Centered Brand Header -->
+            <div class="text-center pb-5 border-b border-[#d9c7b4]">
+              <img src="log.jpeg" alt="5 O' Clock Craftworks" onerror="this.style.display='none'" class="w-16 h-16 mx-auto mb-2.5 rounded-full object-cover border-2 border-[#b5947a]" />
+              <h2 class="font-display text-2xl sm:text-3xl font-bold text-[#3a2b22] tracking-tight">5 O' Clock Craftworks</h2>
+              <p class="text-[11px] font-semibold tracking-[0.22em] uppercase text-[#8c6a50] mt-0.5">Crafts and Creation</p>
+              <p class="text-xs text-[#6e5847] mt-1.5">WhatsApp: 82936 37962 • @5oclock_craftworks</p>
+            </div>
+
+            <!-- Meta Info -->
+            <div class="grid grid-cols-2 gap-4 py-4 border-b border-[#d9c7b4] text-sm">
+              <div>
+                <p class="text-[10px] font-bold uppercase tracking-[0.18em] text-[#8c6a50] mb-1">Bill To</p>
+                <p class="font-bold text-[#3a2b22]" id="previewCustName">Customer</p>
+                <p class="text-xs text-[#6e5847] mt-0.5" id="previewCustPhone"></p>
+                <p class="text-xs text-[#6e5847] mt-0.5 whitespace-pre-line" id="previewCustAddress"></p>
+              </div>
+              <div class="text-right">
+                <p class="text-[10px] font-bold uppercase tracking-[0.18em] text-[#8c6a50] mb-1">Invoice</p>
+                <p class="font-bold text-[#3a2b22]">#<span id="previewInvNumber">001</span></p>
+                <p class="text-xs text-[#6e5847] mt-0.5" id="previewInvDate"></p>
+                <p class="text-xs text-[#6e5847] mt-1"><span id="previewPayStatus" class="font-semibold">Paid</span> • <span id="previewPayNote">UPI</span></p>
+              </div>
+            </div>
+
+            <!-- Items Table -->
+            <div class="py-4">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="border-b border-[#8c6a50]/40 text-[11px] uppercase tracking-wider text-[#8c6a50]">
+                    <th class="py-2 pr-2 font-semibold">#</th>
+                    <th class="py-2 pr-2 font-semibold">Item</th>
+                    <th class="py-2 px-2 font-semibold text-right">Price</th>
+                    <th class="py-2 px-2 font-semibold text-center">Qty</th>
+                    <th class="py-2 pl-2 font-semibold text-right">Amount</th>
+                    <th class="no-print py-2 pl-2" data-html2canvas-ignore="true"></th>
+                  </tr>
+                </thead>
+                <tbody id="invoiceItemsBody" class="divide-y divide-[#e6d9c8] text-sm"></tbody>
+              </table>
+            </div>
+
+            <!-- Totals Box -->
+            <div class="flex justify-end pt-3">
+              <div class="w-full sm:w-64 rounded-xl bg-[#efe5d8] border border-[#d9c7b4] p-4 space-y-2 text-sm">
+                <div class="flex justify-between text-[#6e5847]">
+                  <span>Subtotal</span>
+                  <span class="font-semibold text-[#3a2b22]" id="previewSubtotal">₹0</span>
+                </div>
+                <div class="flex justify-between text-[#6e5847]" id="discountRow" style="display: none;">
+                  <span>Discount</span>
+                  <span class="font-semibold text-emerald-700" id="previewDiscount">−₹0</span>
+                </div>
+                <div class="flex justify-between text-[#6e5847]">
+                  <span>Delivery</span>
+                  <span class="font-semibold text-[#3a2b22]" id="previewDelivery">₹40</span>
+                </div>
+                <div class="flex justify-between items-center pt-2.5 mt-1 border-t border-[#8c6a50]/35 text-base font-bold text-[#3a2b22]">
+                  <span>Grand Total</span>
+                  <span class="text-lg" id="previewGrandTotal">₹0</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Botanical Divider & Thank You -->
+            <div class="mt-8 pt-4 border-t border-[#d9c7b4] text-center">
+              <p class="font-display italic text-base text-[#3a2b22]">Thank you for supporting my small business! ✿</p>
+              <p class="text-[11px] text-[#8c6a50] mt-1">Lovingly handmade by 5 O' Clock Craftworks</p>
+            </div>
+
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- ===== VIEW 2: SAVED RECORDS ===== -->
+    <section id="recordsView" class="hidden space-y-4">
+      <div class="bg-[#fffdf9] border border-[#d9c7b4] rounded-2xl p-5 sm:p-6 shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <div>
+            <h2 class="font-display text-xl font-bold">Saved Invoice Records</h2>
+            <p class="text-xs text-[#8c6a50]">Stored safely on this browser. Click Load to reopen or reprint any bill.</p>
+          </div>
+          <button type="button" id="clearAllRecordsBtn" class="text-xs font-semibold text-red-700 hover:underline cursor-pointer">
+            Clear All Records
+          </button>
+        </div>
+
+        <div id="recordsList" class="space-y-2.5"></div>
+      </div>
+    </section>
+
+  </main>
+  <script src="products.js"></script>
+
+  <script>
+    const CATALOG = window.PRODUCTS || [];
+    const STORAGE_RECORDS = "5oc_invoice_records";
+    const STORAGE_COUNTER = "5oc_invoice_counter";
+
+    let items = [];
+    let manualDeliveryOverride = false;
+    let records = JSON.parse(localStorage.getItem(STORAGE_RECORDS)) || [];
+    let nextCounter = parseInt(localStorage.getItem(STORAGE_COUNTER) || "1", 10);
+
+    const els = {
+      tabCreate: document.getElementById("tabCreate"),
+      tabRecords: document.getElementById("tabRecords"),
+      createView: document.getElementById("createView"),
+      recordsView: document.getElementById("recordsView"),
+      recordCount: document.getElementById("recordCount"),
+      recordsList: document.getElementById("recordsList"),
+      clearAllRecordsBtn: document.getElementById("clearAllRecordsBtn"),
+      invNumber: document.getElementById("invNumber"),
+      invDate: document.getElementById("invDate"),
+      custName: document.getElementById("custName"),
+      custPhone: document.getElementById("custPhone"),
+      custAddress: document.getElementById("custAddress"),
+      productSelect: document.getElementById("productSelect"),
+      itemNameInput: document.getElementById("itemNameInput"),
+      itemPriceInput: document.getElementById("itemPriceInput"),
+      itemQtyInput: document.getElementById("itemQtyInput"),
+      addItemBtn: document.getElementById("addItemBtn"),
+      discountInput: document.getElementById("discountInput"),
+      deliveryInput: document.getElementById("deliveryInput"),
+      paymentStatus: document.getElementById("paymentStatus"),
+      paymentNote: document.getElementById("paymentNote"),
+      newInvoiceBtn: document.getElementById("newInvoiceBtn"),
+      saveRecordBtn: document.getElementById("saveRecordBtn"),
+      printBtn: document.getElementById("printBtn"),
+      shareJpgBtn: document.getElementById("shareJpgBtn"),
+      invoiceCapture: document.getElementById("invoiceCapture"),
+      invoiceItemsBody: document.getElementById("invoiceItemsBody"),
+      previewInvNumber: document.getElementById("previewInvNumber"),
+      previewInvDate: document.getElementById("previewInvDate"),
+      previewCustName: document.getElementById("previewCustName"),
+      previewCustPhone: document.getElementById("previewCustPhone"),
+      previewCustAddress: document.getElementById("previewCustAddress"),
+      previewPayStatus: document.getElementById("previewPayStatus"),
+      previewPayNote: document.getElementById("previewPayNote"),
+      previewSubtotal: document.getElementById("previewSubtotal"),
+      previewDiscount: document.getElementById("previewDiscount"),
+      previewDelivery: document.getElementById("previewDelivery"),
+      previewGrandTotal: document.getElementById("previewGrandTotal"),
+      discountRow: document.getElementById("discountRow"),
+    };
+
+    function padBillNo(num) {
+      return String(num).padStart(3, "0");
+    }
+
+    function generateBillCode(num) {
+      const now = new Date();
+      const dd = String(now.getDate()).padStart(2, "0");
+      const mm = String(now.getMonth() + 1).padStart(2, "0");
+      const yyyy = now.getFullYear();
+      const hh = String(now.getHours()).padStart(2, "0");
+      const min = String(now.getMinutes()).padStart(2, "0");
+      return `${dd}-${mm}-${yyyy}/${hh}:${min}/${padBillNo(num)}`;
+    }
+
+    function calcDefaultDelivery(subtotal) {
+      if (subtotal > 500) return 0;
+      if (subtotal >= 250) return 20;
+      return 40;
+    }
+
+    function formatDisplayDate(iso) {
+      if (!iso) return "";
+      const [y, m, d] = iso.split("-");
+      return new Date(Number(y), Number(m) - 1, Number(d)).toLocaleDateString("en-IN", {
+        day: "2-digit", month: "short", year: "numeric"
+      });
+    }
+
+    function populateCatalog() {
+      CATALOG.forEach((p) => {
+        const opt = document.createElement("option");
+        opt.value = p.id;
+        opt.textContent = `${p.name} — ₹${p.price}`;
+        els.productSelect.appendChild(opt);
+      });
+    }
+
+    function renderInvoice() {
+      els.previewInvNumber.textContent = els.invNumber.value.trim() || padBillNo(nextCounter);
+      els.previewInvDate.textContent = formatDisplayDate(els.invDate.value);
+      els.previewCustName.textContent = els.custName.value.trim() || "Customer";
+      els.previewCustPhone.textContent = els.custPhone.value.trim() ? `Ph: ${els.custPhone.value.trim()}` : "";
+      els.previewCustAddress.textContent = els.custAddress.value.trim();
+      els.previewPayStatus.textContent = els.paymentStatus.value;
+      els.previewPayNote.textContent = els.paymentNote.value.trim() || "UPI";
+
+      if (items.length === 0) {
+        els.invoiceItemsBody.innerHTML = `
+          <tr>
+            <td colspan="6" class="py-8 text-center text-xs text-[#8c6a50]">
+              No items added yet. Use the form on the left to build this bill.
+            </td>
+          </tr>
+        `;
+      } else {
+        els.invoiceItemsBody.innerHTML = items
+          .map((item, idx) => `
+            <tr>
+              <td class="py-2.5 pr-2 text-[#8c6a50]">${idx + 1}</td>
+              <td class="py-2.5 pr-2 font-semibold text-[#3a2b22]">${item.name}</td>
+              <td class="py-2.5 px-2 text-right">₹${item.price}</td>
+              <td class="py-2.5 px-2 text-center">${item.qty}</td>
+              <td class="py-2.5 pl-2 text-right font-semibold">₹${item.price * item.qty}</td>
+              <td class="no-print py-2.5 pl-2 text-right" data-html2canvas-ignore="true">
+                <button type="button" data-idx="${idx}" class="remove-item text-xs text-red-700 hover:underline cursor-pointer">✕</button>
+              </td>
+            </tr>
+          `)
+          .join("");
+
+        els.invoiceItemsBody.querySelectorAll(".remove-item").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            items.splice(Number(btn.dataset.idx), 1);
+            manualDeliveryOverride = false;
+            renderInvoice();
+          });
+        });
+      }
+
+      const subtotal = items.reduce((sum, i) => sum + i.price * i.qty, 0);
+
+      if (!manualDeliveryOverride) {
+        els.deliveryInput.value = calcDefaultDelivery(subtotal);
+      }
+
+      const discount = Math.max(0, Number(els.discountInput.value) || 0);
+      const delivery = Math.max(0, Number(els.deliveryInput.value) || 0);
+      const grandTotal = Math.max(0, subtotal - discount + delivery);
+
+      els.previewSubtotal.textContent = `₹${subtotal}`;
+      els.previewDiscount.textContent = `−₹${discount}`;
+      els.previewDelivery.textContent = `₹${delivery}`;
+      els.previewGrandTotal.textContent = `₹${grandTotal}`;
+
+      // Hide discount row when 0; ALWAYS show delivery row even when 0
+      els.discountRow.style.display = discount > 0 ? "flex" : "none";
+    }
+
+    function renderRecords() {
+      els.recordCount.textContent = records.length;
+      if (records.length === 0) {
+        els.recordsList.innerHTML = `<p class="text-sm text-center py-8 text-[#8c6a50]">No saved invoices yet.</p>`;
+        return;
+      }
+
+      els.recordsList.innerHTML = records
+        .slice()
+        .reverse()
+        .map((rec, revIdx) => {
+          const realIdx = records.length - 1 - revIdx;
+          return `
+            <div class="flex flex-wrap items-center justify-between gap-3 p-3.5 rounded-xl bg-[#f6efe6] border border-[#d9c7b4]">
+              <div>
+                <p class="font-bold text-sm text-[#3a2b22]">#${rec.invNumber} — ${rec.custName || "Customer"}</p>
+                <p class="text-xs text-[#8c6a50]">${formatDisplayDate(rec.invDate)} • ${rec.items.length} item(s) • ${rec.paymentStatus}</p>
+              </div>
+              <div class="flex items-center gap-3">
+                <span class="font-bold text-sm text-[#3a2b22]">₹${rec.grandTotal}</span>
+                <button type="button" data-idx="${realIdx}" class="load-rec px-3 py-1 rounded-lg text-xs font-semibold bg-[#3a2b22] text-[#f6efe6] cursor-pointer">Load</button>
+                <button type="button" data-idx="${realIdx}" class="del-rec text-xs font-semibold text-red-700 hover:underline cursor-pointer">Delete</button>
+              </div>
+            </div>
+          `;
+        })
+        .join("");
+
+      els.recordsList.querySelectorAll(".load-rec").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const rec = records[Number(btn.dataset.idx)];
+          if (!rec) return;
+          els.invNumber.value = rec.invNumber;
+          els.invDate.value = rec.invDate;
+          els.custName.value = rec.custName;
+          els.custPhone.value = rec.custPhone;
+          els.custAddress.value = rec.custAddress;
+          els.discountInput.value = rec.discount;
+          els.deliveryInput.value = rec.delivery;
+          els.paymentStatus.value = rec.paymentStatus;
+          els.paymentNote.value = rec.paymentNote;
+          items = JSON.parse(JSON.stringify(rec.items));
+          manualDeliveryOverride = true;
+          renderInvoice();
+          switchTab("create");
+        });
+      });
+
+      els.recordsList.querySelectorAll(".del-rec").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          records.splice(Number(btn.dataset.idx), 1);
+          localStorage.setItem(STORAGE_RECORDS, JSON.stringify(records));
+          renderRecords();
+        });
+      });
+    }
+
+    function switchTab(tab) {
+      const isCreate = tab === "create";
+      els.createView.classList.toggle("hidden", !isCreate);
+      els.recordsView.classList.toggle("hidden", isCreate);
+      els.tabCreate.classList.toggle("active", isCreate);
+      els.tabRecords.classList.toggle("active", !isCreate);
+      if (!isCreate) renderRecords();
+    }
+
+    els.tabCreate.addEventListener("click", () => switchTab("create"));
+    els.tabRecords.addEventListener("click", () => switchTab("records"));
+
+    els.productSelect.addEventListener("change", () => {
+      const p = CATALOG.find((c) => c.id === els.productSelect.value);
+      if (p) {
+        els.itemNameInput.value = p.name;
+        els.itemPriceInput.value = p.price;
+      }
+    });
+
+    els.addItemBtn.addEventListener("click", () => {
+      const name = els.itemNameInput.value.trim();
+      const price = Number(els.itemPriceInput.value);
+      const qty = Math.max(1, Number(els.itemQtyInput.value) || 1);
+      if (!name || isNaN(price) || price < 0) {
+        alert("Please enter a valid item name and price.");
+        return;
+      }
+      items.push({ name, price, qty });
+      manualDeliveryOverride = false;
+      els.productSelect.value = "";
+      els.itemNameInput.value = "";
+      els.itemPriceInput.value = "";
+      els.itemQtyInput.value = "1";
+      renderInvoice();
+    });
+
+    els.deliveryInput.addEventListener("input", () => {
+      manualDeliveryOverride = true;
+      renderInvoice();
+    });
+
+    [
+      els.invNumber, els.invDate, els.custName, els.custPhone, els.custAddress,
+      els.discountInput, els.paymentStatus, els.paymentNote
+    ].forEach((el) => el.addEventListener("input", renderInvoice));
+
+    els.saveRecordBtn.addEventListener("click", () => {
+      if (items.length === 0) {
+        alert("Add at least one item before saving.");
+        return;
+      }
+      const subtotal = items.reduce((sum, i) => sum + i.price * i.qty, 0);
+      const discount = Math.max(0, Number(els.discountInput.value) || 0);
+      const delivery = Math.max(0, Number(els.deliveryInput.value) || 0);
+      const grandTotal = Math.max(0, subtotal - discount + delivery);
+
+      const rec = {
+        invNumber: els.invNumber.value.trim() || padBillNo(nextCounter),
+        invDate: els.invDate.value,
+        custName: els.custName.value.trim(),
+        custPhone: els.custPhone.value.trim(),
+        custAddress: els.custAddress.value.trim(),
+        items: JSON.parse(JSON.stringify(items)),
+        subtotal, discount, delivery, grandTotal,
+        paymentStatus: els.paymentStatus.value,
+        paymentNote: els.paymentNote.value.trim(),
+      };
+
+      records.push(rec);
+      localStorage.setItem(STORAGE_RECORDS, JSON.stringify(records));
+
+      nextCounter += 1;
+      localStorage.setItem(STORAGE_COUNTER, String(nextCounter));
+
+      alert(`Invoice #${rec.invNumber} saved!`);
+      items = [];
+      manualDeliveryOverride = false;
+     els.invNumber.value = generateBillCode(nextCounter);
+      els.invDate.valueAsDate = new Date();
+      els.custName.value = "";
+      els.custPhone.value = "";
+      els.custAddress.value = "";
+      els.discountInput.value = "0";
+      renderInvoice();
+      renderRecords();
+    });
+
+    els.newInvoiceBtn.addEventListener("click", () => {
+      items = [];
+      manualDeliveryOverride = false;
+      els.invNumber.value = generateBillCode(nextCounter);
+      els.invDate.valueAsDate = new Date();
+      els.custName.value = "";
+      els.custPhone.value = "";
+      els.custAddress.value = "";
+      els.discountInput.value = "0";
+      els.paymentStatus.value = "Paid";
+      els.paymentNote.value = "UPI";
+      renderInvoice();
+    });
+
+    els.clearAllRecordsBtn.addEventListener("click", () => {
+      if (!confirm("Delete all saved invoice records?")) return;
+      records = [];
+      localStorage.setItem(STORAGE_RECORDS, JSON.stringify(records));
+      renderRecords();
+    });
+
+    els.printBtn.addEventListener("click", () => window.print());
+
+    els.shareJpgBtn.addEventListener("click", async () => {
+      if (items.length === 0) {
+        alert("Add at least one item before exporting.");
+        return;
+      }
+      const btn = els.shareJpgBtn;
+      const oldText = btn.innerHTML;
+      btn.disabled = true;
+      btn.textContent = "Generating JPG...";
+
+      try {
+        const canvas = await html2canvas(els.invoiceCapture, {
+          scale: 2.5,
+          backgroundColor: "#f6efe6",
+          useCORS: true,
+        });
+
+        const fileName = `5OC-Invoice-${els.invNumber.value.trim() || "001"}.jpg`;
+
+        canvas.toBlob(async (blob) => {
+          const file = new File([blob], fileName, { type: "image/jpeg" });
+
+          // Use native share sheet on mobile (lets you pick WhatsApp directly with the JPG attached)
+          if (navigator.canShare && navigator.canShare({ files: [file] })) {
+            try {
+              await navigator.share({
+                files: [file],
+                title: `Invoice #${els.invNumber.value.trim()} — 5 O' Clock Craftworks`,
+                text: `Thank you for ordering from 5 O' Clock Craftworks! Here is your invoice.`,
+              });
+              return;
+            } catch (e) {
+              // User cancelled share; fall through to no-op
+              return;
+            }
+          }
+
+          // Fallback: download JPG directly on desktop
+          const link = document.createElement("a");
+          link.download = fileName;
+          link.href = URL.createObjectURL(blob);
+          link.click();
+          URL.revokeObjectURL(link.href);
+        }, "image/jpeg", 0.94);
+      } catch (err) {
+        alert("Could not generate JPG. Try using Print / PDF instead.");
+        console.error(err);
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = oldText;
+      }
+    });
+
+    // Init
+    populateCatalog();
+    els.invNumber.value = generateBillCode(nextCounter);
+    els.invDate.valueAsDate = new Date();
+    renderInvoice();
+    renderRecords();
+  </script>
+</body>
+</html>
