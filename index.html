@@ -659,6 +659,158 @@
       50% { transform: translateY(50vh) translateX(18px) rotate(180deg); }
       100% { transform: translateY(105vh) translateX(-12px) rotate(360deg); }
     }
+    /* ===== FLOATING FEEDBACK BUTTON & POPUP ===== */
+    .feedback-fab {
+      position: fixed;
+      bottom: 1.25rem;
+      left: 1.25rem;
+      z-index: 42;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.65rem 1rem;
+      border-radius: 999px;
+      background-color: var(--accent);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      font-size: 0.82rem;
+      font-weight: 600;
+      box-shadow: 0 10px 25px -6px rgba(0, 0, 0, 0.35);
+      cursor: pointer;
+      transform: translate3d(0, 0, 0);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.22s ease, box-shadow 0.28s ease;
+      will-change: transform;
+    }
+    .feedback-fab:hover {
+      background-color: var(--accent-hover);
+      transform: translate3d(0, -3px, 0) scale(1.03);
+      box-shadow: 0 14px 30px -6px rgba(0, 0, 0, 0.4);
+    }
+    .feedback-fab:active {
+      transform: translate3d(0, 0, 0) scale(0.95);
+    }
+
+    .feedback-panel {
+      position: fixed;
+      bottom: 4.75rem;
+      left: 1.25rem;
+      width: min(320px, calc(100vw - 2.5rem));
+      background-color: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 1.25rem;
+      padding: 1.125rem;
+      box-shadow: 0 24px 55px -12px rgba(0, 0, 0, 0.38);
+      z-index: 43;
+      opacity: 0;
+      pointer-events: none;
+      transform: translate3d(0, 14px, 0) scale(0.94);
+      transform-origin: bottom left;
+      transition: opacity 0.26s cubic-bezier(0.22, 1, 0.36, 1), transform 0.32s cubic-bezier(0.22, 1.25, 0.36, 1);
+      will-change: transform, opacity;
+    }
+    .feedback-panel.is-open {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translate3d(0, 0, 0) scale(1);
+    }
+
+    .feedback-input {
+      width: 100%;
+      padding: 0.6rem 0.75rem;
+      border-radius: 0.75rem;
+      border: 1px solid var(--border);
+      background-color: var(--bg-secondary);
+      color: var(--text);
+      font-size: 0.85rem;
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .feedback-input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    @media (max-width: 640px) {
+      .feedback-fab {
+        bottom: 1rem;
+        left: 1rem;
+        padding: 0.55rem 0.85rem;
+        font-size: 0.76rem;
+      }
+      .feedback-panel {
+        bottom: 4.1rem;
+        left: 1rem;
+      }
+    }
+
+    /* ===== GLOBAL 60FPS SMOOTHNESS UPGRADE ===== */
+    .product-card,
+    .modal-content,
+    .gallery-track,
+    .hero-banner-img,
+    .like-btn,
+    .filter-btn,
+    .btn-primary,
+    .btn-secondary,
+    .modal-cart {
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      transform: translate3d(0, 0, 0);
+    }
+
+    .product-card {
+      will-change: transform, opacity;
+      transition:
+        opacity 0.5s cubic-bezier(0.22, 1, 0.36, 1),
+        transform 0.5s cubic-bezier(0.22, 1, 0.36, 1),
+        box-shadow 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+        border-color 0.25s ease;
+    }
+
+    .product-card.reveal-visible:hover {
+      transform: translate3d(0, -6px, 0);
+    }
+
+    .product-img img {
+      transition:
+        transform 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+        filter 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Replace heavy 'transition: all' on buttons with targeted GPU properties */
+    .filter-btn,
+    .btn-secondary {
+      transition:
+        transform 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+        border-color 0.2s ease,
+        color 0.2s ease,
+        background-color 0.2s ease,
+        box-shadow 0.2s ease;
+    }
+    .filter-btn:active,
+    .btn-secondary:active {
+      transform: scale(0.96);
+    }
+
+    /* Smooth floating cart popup */
+    .modal-cart {
+      transform: translate3d(0, 0, 0);
+      transition:
+        opacity 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+        transform 0.34s cubic-bezier(0.22, 1.2, 0.36, 1);
+      will-change: transform, opacity;
+    }
+    .modal-cart-hidden {
+      transform: translate3d(0, 18px, 0) scale(0.96);
+    }
+
+    /* Smooth toast */
+    .toast {
+      transition:
+        opacity 0.26s cubic-bezier(0.22, 1, 0.36, 1),
+        transform 0.3s cubic-bezier(0.22, 1.25, 0.36, 1);
+      will-change: transform, opacity;
+    }
   </style>
 </head>
 <body class="min-h-screen antialiased">
@@ -854,6 +1006,34 @@
       Checkout on WhatsApp
     </button>
   </div>
+  <!-- ===== FLOATING FEEDBACK BUTTON & PANEL ===== -->
+  <button type="button" id="feedbackFab" class="feedback-fab" aria-label="Send feedback" aria-expanded="false" aria-controls="feedbackPanel">
+    <span>💬</span>
+    <span>Feedback</span>
+  </button>
+
+  <div id="feedbackPanel" class="feedback-panel" role="dialog" aria-label="Send us feedback">
+    <div class="flex items-center justify-between mb-3">
+      <h3 class="font-display font-bold text-base flex items-center gap-1.5">
+        <span>✨</span> Share Feedback
+      </h3>
+      <button type="button" id="closeFeedbackBtn" class="text-lg leading-none px-1 cursor-pointer" style="color: var(--text-muted);" aria-label="Close feedback box">×</button>
+    </div>
+
+    <form id="feedbackForm" class="space-y-3">
+      <div>
+        <label for="feedbackName" class="block text-xs font-medium mb-1" style="color: var(--text-muted);">Name (optional)</label>
+        <input type="text" id="feedbackName" class="feedback-input" placeholder="Anonymous" maxlength="60" />
+      </div>
+      <div>
+        <label for="feedbackMessage" class="block text-xs font-medium mb-1" style="color: var(--text-muted);">Your Feedback</label>
+        <textarea id="feedbackMessage" class="feedback-input" rows="3" placeholder="Tell us what you love or what we can improve..." maxlength="500" required style="resize: none;"></textarea>
+      </div>
+      <button type="submit" id="feedbackSubmitBtn" class="btn-primary w-full py-2.5 text-sm" style="background-color: var(--accent);">
+        Send Feedback
+      </button>
+    </form>
+  </div>
 
   <!-- ===== APPLICATION SCRIPT ===== -->
   <script>
@@ -870,7 +1050,7 @@
     const WHATSAPP_NUMBER = "+918293637962";
 
     // Paste your Firebase Realtime Database URL here (no trailing slash)
-    const FIREBASE_DB_URL = "https://fiveoclock-cratworks-default-rtdb.firebaseio.com";
+    const FIREBASE_DB_URL = "hhttps://fiveoclock-cratworks-default-rtdb.firebaseio.com";
 
     // ===== STATE =====
     let cart = JSON.parse(localStorage.getItem("pipeCleanerCart")) || [];
@@ -1681,10 +1861,76 @@
         });
       }
     }
+    // ===== FLOATING FEEDBACK WIDGET (SAVES TO FIREBASE) =====
+    function initFeedbackWidget() {
+      const fab = document.getElementById("feedbackFab");
+      const panel = document.getElementById("feedbackPanel");
+      const closeBtn = document.getElementById("closeFeedbackBtn");
+      const form = document.getElementById("feedbackForm");
+      const nameInput = document.getElementById("feedbackName");
+      const msgInput = document.getElementById("feedbackMessage");
+      const submitBtn = document.getElementById("feedbackSubmitBtn");
+
+      if (!fab || !panel || !form) return;
+
+      function setOpen(open) {
+        panel.classList.toggle("is-open", open);
+        fab.setAttribute("aria-expanded", String(open));
+        if (open) setTimeout(() => msgInput.focus(), 180);
+      }
+
+      fab.addEventListener("click", () => setOpen(!panel.classList.contains("is-open")));
+      closeBtn?.addEventListener("click", () => setOpen(false));
+
+      document.addEventListener("click", (e) => {
+        if (panel.classList.contains("is-open") && !panel.contains(e.target) && !fab.contains(e.target)) {
+          setOpen(false);
+        }
+      });
+
+      form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const message = msgInput.value.trim();
+        if (!message) return;
+
+        const name = nameInput.value.trim() || "Anonymous";
+        submitBtn.disabled = true;
+        submitBtn.textContent = "Sending...";
+
+        try {
+          if (!FIREBASE_DB_URL || FIREBASE_DB_URL.includes("YOUR-PROJECT-ID")) {
+            throw new Error("Missing Firebase URL");
+          }
+
+          const res = await fetch(`${FIREBASE_DB_URL}/feedback.json`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              name,
+              message,
+              createdAt: new Date().toISOString(),
+            }),
+          });
+
+          if (!res.ok) throw new Error("Failed to save feedback");
+
+          form.reset();
+          setOpen(false);
+          showToast("Thank you for your feedback! ❤️");
+        } catch (err) {
+          console.warn("Feedback error:", err);
+          showToast("Could not send feedback. Please try again.");
+        } finally {
+          submitBtn.disabled = false;
+          submitBtn.textContent = "Send Feedback";
+        }
+      });
+    }
 
     // ===== INITIALIZE APP =====
     window.addEventListener("DOMContentLoaded", () => {
       initTheme();
+      initFeedbackWidget();
       initBrandAssets();
       initParallaxBanner();
       renderProducts();
