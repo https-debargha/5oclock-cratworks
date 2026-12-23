@@ -873,15 +873,16 @@
           <input
             type="search"
             id="productSearch"
-            placeholder="Search by product name or ID (e.g. Love, Sunshine)..."
+            placeholder=" YOU MIGHT FIND YOUR LOVE HERE..."
             class="w-full pl-10 pr-4 py-3 rounded-xl text-sm outline-none transition"
             style="background: var(--card); border: 1px solid var(--border); color: var(--text);"
           />
         </div>
 
         <div class="flex flex-wrap items-center justify-center gap-2" role="tablist" aria-label="Product categories">
-          <button type="button" class="filter-btn active px-4 py-2 rounded-full text-sm font-medium" data-filter="all">All</button>
+         <button type="button" class="filter-btn active px-4 py-2 rounded-full text-sm font-medium" data-filter="all">All</button>
           <button type="button" class="filter-btn px-4 py-2 rounded-full text-sm font-medium" data-filter="keychains">Keychains</button>
+          <button type="button" class="filter-btn px-4 py-2 rounded-full text-sm font-medium" data-filter="mobile-covers">Mobile Covers</button>
           <button type="button" class="filter-btn px-4 py-2 rounded-full text-sm font-medium" data-filter="name-plates">Name Plates</button>
           <button type="button" class="filter-btn px-4 py-2 rounded-full text-sm font-medium" data-filter="pot-plates">Pot Plates</button>
           <button type="button" class="filter-btn px-4 py-2 rounded-full text-sm font-medium" data-filter="bouquets">Bouquets</button>
@@ -1032,17 +1033,13 @@
       </button>
     </form>
   </div>
+  <script src="products.js"></script>
 
   <!-- ===== APPLICATION SCRIPT ===== -->
   <script>
+
     // ===== PRODUCT DATA (3 image slots per product) =====
-    const PRODUCTS = [
-      { id: "PC-CH-001", name: "Charming Bloom", category: "keychains", price: 45, img: "charming.jpeg", img2: "charming2.jpeg", img3: "charming3.jpeg", emoji: "🌸", gradient: "linear-gradient(135deg, #fde2e4, #fad2e1)" },
-      {id: "PC-SF-001", name: "Sunflower Sunshine", category: "keychains", price: 59, img: "sunflower.jpeg", img2: "sunflower2.jpeg", img3: "sunflower3.jpeg", emoji: "🌻", gradient: "linear-gradient(135deg, #fef9c3, #fcd34d)" },
-      { id: "PC-MT-001", name: "Cutee Tulip", category: "keychains", price: 69, img: "mini tulip.jpeg", img2: "mini tulip2.jpeg", img3: "mini tulip3.jpeg", emoji: "🌷", gradient: "linear-gradient(135deg, #fce7f3, #f9a8d4)" },
-      { id: "PC-DN-001", name: "Sweet Donut", category: "keychains", price: 45, img: "donut.jpeg", img2: "donut2.jpeg", img3: "donut3.jpeg", emoji: "🍩", gradient: "linear-gradient(135deg, #fef3c7, #fde68a)" },
-      { id: "PC-PK-001", name: "Pookie Bow", category: "keychains", price: 39, img: "pookie.jpeg", img2: "pookie2.jpeg", img3: "pookie3.jpeg", emoji: "🧸", gradient: "linear-gradient(135deg, #e7d8c9, #d4beae)" },
-    ];
+   const PRODUCTS = window.PRODUCTS || [];
 
     // ===== CONFIGURATION =====
     const WHATSAPP_NUMBER = "+918293637962";
